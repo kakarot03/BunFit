@@ -1,1887 +1,290 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bun Fit — Chennai's Boldest Bun</title>
-  <meta name="description" content="Bun Fit — Chennai's boldest bun shop. Butter, Oreo, Dark Choco, Boost, Horlicks and more. By Prakash &amp; Kaviarasu." />
-  <meta name="theme-color" content="#3B1F0A" />
-
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.1/vanilla-tilt.min.js" defer></script>
-
-  <style>
-  /* ════════════════════════════════════════════════════════════════
-     RESET
-  ════════════════════════════════════════════════════════════════ */
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-  :root {
-    --white:      #FFFFFF;
-    --off-white:  #FAF7F2;
-    --paper:      #F5EFE6;
-    --paper-2:    #EDE3D5;
-    --cream:      #F5ECD7;
-    --brown-lt:   #C8A882;
-    --brown-md:   #9B6B3A;
-    --brown:      #7B4A2D;
-    --brown-dk:   #3B1F0A;
-    --espresso:   #1E0A02;
-    --gold:       #C9873A;
-    --gold-lt:    #E8C97A;
-    --charcoal:   #1A1A1A;
-    --green-wa:   #25D366;
-
-    --border-lt:  rgba(59,31,10,0.12);
-    --border-md:  rgba(59,31,10,0.22);
-    --glass-w:    rgba(255,255,255,0.65);
-
-    --serif: 'Playfair Display', Georgia, serif;
-    --sans:  'DM Sans', system-ui, sans-serif;
-    --mono:  'DM Mono', monospace;
-
-    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  html { scroll-behavior: smooth; overflow-x: hidden; }
-
-  body {
-    background: var(--white);
-    color: var(--brown-dk);
-    font-family: var(--sans);
-    font-size: 16px;
-    line-height: 1.8;
-    cursor: none;
-    overflow-x: hidden;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-    }
-    .crumb, .float-item { display: none !important; }
-  }
-
-  /* ════════════════════════════════════════════════════════════════
-     SCROLL PROGRESS
-  ════════════════════════════════════════════════════════════════ */
-  #progress-bar {
-    position: fixed; top: 0; left: 0; z-index: 9999;
-    height: 3px; width: 0%;
-    background: linear-gradient(90deg, var(--brown-dk), var(--gold), var(--brown-lt));
-    transition: width 0.08s linear;
-  }
-
-  /* ════════════════════════════════════════════════════════════════
-     LOAD OVERLAY
-  ════════════════════════════════════════════════════════════════ */
-  #overlay {
-    position: fixed; inset: 0; z-index: 9998;
-    background: var(--brown-dk);
-    display: flex; align-items: center; justify-content: center;
-  }
-  #overlay-logo {
-    font-family: var(--serif); font-size: 2.4rem; font-weight: 900;
-    color: var(--off-white); letter-spacing: -0.02em;
-    opacity: 0;
-  }
-  #overlay-logo em { font-style: italic; color: var(--gold); }
-
-  /* ════════════════════════════════════════════════════════════════
-     CUSTOM CURSOR — dot + lagging ring
-  ════════════════════════════════════════════════════════════════ */
-  #cursor-dot {
-    width: 8px; height: 8px; border-radius: 50%;
-    background: var(--gold);
-    position: fixed; pointer-events: none; z-index: 9997;
-    top: 0; left: 0; will-change: transform;
-  }
-  #cursor-ring {
-    width: 32px; height: 32px; border-radius: 50%;
-    border: 1.5px solid rgba(59,31,10,0.45);
-    position: fixed; pointer-events: none; z-index: 9996;
-    top: 0; left: 0; will-change: transform;
-    transition: width 0.22s ease, height 0.22s ease, border-color 0.22s ease, background 0.22s ease;
-  }
-  #cursor-ring.hovered {
-    width: 52px; height: 52px;
-    border-color: var(--gold);
-    background: rgba(201,135,58,0.07);
-  }
-  @media (hover: none) {
-    #cursor-dot, #cursor-ring { display: none; }
-    body { cursor: auto; }
-  }
-
-  /* ════════════════════════════════════════════════════════════════
-     NAVBAR
-  ════════════════════════════════════════════════════════════════ */
-  nav {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 900;
-    padding: 1.5rem 3.5rem;
-    display: flex; align-items: center; justify-content: space-between;
-    transition: padding 0.3s ease, background 0.4s ease, box-shadow 0.4s ease;
-  }
-  nav.scrolled {
-    padding: 1rem 3.5rem;
-    background: rgba(255,255,255,0.94);
-    box-shadow: 0 1px 0 var(--border-lt), 0 4px 24px rgba(59,31,10,0.07);
-  }
-  .nav-logo {
-    font-family: var(--serif); font-size: 1.3rem; font-weight: 900;
-    color: var(--brown-dk); text-decoration: none; letter-spacing: -0.01em;
-  }
-  .nav-logo em { font-style: italic; color: var(--gold); }
-  .nav-links { display: flex; align-items: center; gap: 2.5rem; list-style: none; }
-  .nav-links a {
-    font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase;
-    color: var(--brown-md); text-decoration: none; font-weight: 500;
-    transition: color 0.2s;
-  }
-  .nav-links a:hover { color: var(--gold); }
-  .nav-links .nav-order {
-    background: var(--brown-dk); color: var(--off-white) !important;
-    padding: 0.55rem 1.3rem; font-weight: 600;
-    transition: background 0.2s, transform 0.15s !important;
-  }
-  .nav-links .nav-order:hover { background: var(--gold); transform: translateY(-1px); }
-
-  /* Mobile hamburger */
-  .nav-hamburger { display: none; flex-direction: column; gap: 5px; cursor: none; padding: 4px; }
-  .nav-hamburger span { display: block; width: 24px; height: 2px; background: var(--brown-dk); border-radius: 2px; transition: transform 0.3s, opacity 0.3s; }
-
-  #nav-toggle { display: none; }
-  #nav-toggle:checked ~ .mobile-menu { display: flex; }
-  #nav-toggle:checked ~ label .nav-hamburger span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-  #nav-toggle:checked ~ label .nav-hamburger span:nth-child(2) { opacity: 0; }
-  #nav-toggle:checked ~ label .nav-hamburger span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-
-  .mobile-menu {
-    display: none; position: fixed; inset: 0; z-index: 890;
-    background: var(--white); flex-direction: column;
-    align-items: center; justify-content: center; gap: 2rem;
-  }
-  .mobile-menu a {
-    font-family: var(--serif); font-size: 2.2rem; font-weight: 700;
-    color: var(--brown-dk); text-decoration: none; transition: color 0.2s;
-  }
-  .mobile-menu a:hover { color: var(--gold); }
-
-  @media (max-width: 768px) {
-    nav { padding: 1rem 1.4rem; }
-    nav.scrolled { padding: 0.75rem 1.4rem; }
-    .nav-links { display: none; }
-    .nav-hamburger { display: flex; }
-  }
-
-  /* ════════════════════════════════════════════════════════════════
-     HERO — split layout
-  ════════════════════════════════════════════════════════════════ */
-  #hero {
-    min-height: 100vh;
-    background: var(--off-white);
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
-    position: relative; overflow: hidden;
-    padding-top: 5rem;
-  }
-  @media (max-width: 900px) {
-    #hero { grid-template-columns: 1fr; padding-top: 6rem; text-align: center; }
-  }
-
-  /* Diagonal texture */
-  #hero::before {
-    content: '';
-    position: absolute; inset: 0; pointer-events: none; z-index: 0;
-    background: repeating-linear-gradient(
-      -45deg,
-      rgba(59,31,10,0.03) 0px, rgba(59,31,10,0.03) 1px,
-      transparent 1px, transparent 14px
-    );
-  }
-
-  /* Giant watermark */
-  .hero-bg-text {
-    position: absolute; bottom: -4vw; left: -2vw; z-index: 0;
-    font-family: var(--serif); font-size: 22vw; font-weight: 900;
-    color: transparent; -webkit-text-stroke: 1.5px rgba(59,31,10,0.06);
-    white-space: nowrap; pointer-events: none; user-select: none; line-height: 1;
-  }
-
-  .hero-left {
-    padding: 4rem 3.5rem 4rem 5vw;
-    position: relative; z-index: 2;
-  }
-  @media (max-width: 900px) { .hero-left { padding: 2rem 1.4rem; order: 2; } }
-
-  .hero-badge {
-    display: inline-flex; align-items: center; gap: 0.5rem;
-    background: var(--brown-dk); color: var(--gold-lt);
-    font-size: 0.65rem; letter-spacing: 0.22em; text-transform: uppercase;
-    padding: 0.4rem 1rem; font-weight: 600; margin-bottom: 2rem;
-    opacity: 0; transform: translateY(12px);
-  }
-  .hero-badge-dot {
-    width: 5px; height: 5px; border-radius: 50%; background: var(--gold);
-    animation: dotPulse 1.8s ease-in-out infinite;
-  }
-  @keyframes dotPulse {
-    0%,100% { transform: scale(1); opacity: 1; }
-    50%      { transform: scale(1.6); opacity: 0.5; }
-  }
-
-  .hero-title {
-    font-family: var(--serif);
-    font-size: clamp(3.4rem, 7vw, 8rem);
-    font-weight: 900; line-height: 0.9;
-    letter-spacing: -0.03em; color: var(--brown-dk);
-    margin-bottom: 0.4rem;
-  }
-  .hero-title .char { display: inline-block; opacity: 0; transform: translateY(60px); }
-  .hero-title-italic {
-    font-family: var(--serif);
-    font-size: clamp(2.6rem, 5.5vw, 6.2rem);
-    font-weight: 400; font-style: italic;
-    color: var(--gold); letter-spacing: -0.02em; line-height: 1.1;
-    margin-bottom: 1.8rem; opacity: 0;
-  }
-  .hero-desc {
-    font-size: 0.92rem; color: var(--brown-md);
-    max-width: 420px; margin-bottom: 2.4rem; line-height: 1.75; opacity: 0;
-  }
-  @media (max-width: 900px) { .hero-desc { margin-left: auto; margin-right: auto; } }
-
-  .hero-ctas { display: flex; gap: 1rem; flex-wrap: wrap; opacity: 0; }
-  @media (max-width: 900px) { .hero-ctas { justify-content: center; } }
-
-  /* Buttons */
-  .btn {
-    display: inline-flex; align-items: center; gap: 0.5rem;
-    padding: 0.9rem 2.2rem;
-    font-family: var(--sans); font-size: 0.75rem; font-weight: 600;
-    letter-spacing: 0.13em; text-transform: uppercase;
-    text-decoration: none; cursor: none; position: relative;
-    transition: transform 0.15s ease, box-shadow 0.25s ease;
-    overflow: hidden;
-  }
-  .btn::after {
-    content: '';
-    position: absolute; inset: 0;
-    background: rgba(255,255,255,0.15);
-    transform: translateX(-110%) skewX(-15deg);
-    transition: transform 0.4s ease;
-  }
-  .btn:hover::after { transform: translateX(110%) skewX(-15deg); }
-
-  .btn-dark {
-    background: var(--brown-dk); color: var(--off-white);
-    box-shadow: 0 4px 20px rgba(59,31,10,0.3);
-  }
-  .btn-dark:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(59,31,10,0.35); }
-
-  .btn-outline {
-    background: transparent; color: var(--brown-dk);
-    border: 1.5px solid var(--border-md);
-  }
-  .btn-outline:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-2px); }
-
-  /* Scroll cue */
-  .scroll-cue {
-    position: absolute; bottom: 2rem; left: 5vw; z-index: 2;
-    display: flex; align-items: center; gap: 0.8rem;
-    font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
-    color: var(--brown-lt);
-  }
-  @media (max-width: 900px) { .scroll-cue { left: 50%; transform: translateX(-50%); } }
-  .scroll-line {
-    width: 40px; height: 1px;
-    background: linear-gradient(to right, var(--gold), transparent);
-    animation: lineBreath 2s ease-in-out infinite;
-  }
-  @keyframes lineBreath {
-    0%,100% { transform: scaleX(1); opacity: 1; }
-    50%      { transform: scaleX(0.5); opacity: 0.4; }
-  }
-
-  /* ── Hero Right: 3D Bun Stage ─────────────────────────────────── */
-  .hero-right {
-    position: relative; z-index: 2;
-    display: flex; align-items: center; justify-content: center;
-    min-height: 100vh; padding: 2rem;
-  }
-  @media (max-width: 900px) { .hero-right { min-height: 50vw; order: 1; padding: 3rem 1.4rem 1rem; } }
-
-  .bun-stage {
-    position: relative; width: 420px; height: 420px;
-  }
-  @media (max-width: 900px) { .bun-stage { width: 280px; height: 280px; } }
-
-  /* Orbit rings */
-  .orbit-ring {
-    position: absolute; border-radius: 50%;
-    border: 1.5px dashed rgba(59,31,10,0.15);
-    top: 50%; left: 50%;
-    transform: translate(-50%,-50%);
-    animation: orbitRotate 20s linear infinite;
-  }
-  .orbit-ring:nth-child(2) { animation-duration: 14s; animation-direction: reverse; border-style: solid; border-color: rgba(59,31,10,0.07); }
-  .orbit-ring:nth-child(3) { animation-duration: 28s; }
-  @keyframes orbitRotate { from { transform: translate(-50%,-50%) rotate(0); } to { transform: translate(-50%,-50%) rotate(360deg); } }
-
-  /* Central 3D bun cube */
-  .bun-3d {
-    position: absolute; top: 50%; left: 50%;
-    transform: translate(-50%,-50%);
-    width: 160px; height: 160px;
-    perspective: 700px; cursor: none;
-  }
-  @media (max-width: 900px) { .bun-3d { width: 110px; height: 110px; } }
-
-  .bun-inner {
-    width: 100%; height: 100%;
-    transform-style: preserve-3d; will-change: transform;
-    animation: bunSpin 10s ease-in-out infinite;
-  }
-  @keyframes bunSpin {
-    0%   { transform: rotateY(0deg)   rotateX(6deg)  translateY(0); }
-    25%  { transform: rotateY(90deg)  rotateX(-4deg) translateY(-8px); }
-    50%  { transform: rotateY(180deg) rotateX(6deg)  translateY(0); }
-    75%  { transform: rotateY(270deg) rotateX(-4deg) translateY(-8px); }
-    100% { transform: rotateY(360deg) rotateX(6deg)  translateY(0); }
-  }
-
-  .bun-face {
-    position: absolute; inset: 0;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 4.5rem; border-radius: 8px;
-    backface-visibility: hidden;
-  }
-  @media (max-width: 900px) { .bun-face { font-size: 3rem; } }
-
-  .bun-face.front {
-    background: linear-gradient(145deg, #FDF5E8, #F5E6CC);
-    border: 2px solid rgba(59,31,10,0.14);
-    transform: translateZ(80px);
-    box-shadow: 0 20px 60px rgba(59,31,10,0.18), inset 0 1px 0 rgba(255,255,255,0.8);
-  }
-  .bun-face.back   { background: linear-gradient(145deg, #F0E0C8, #EAD5B0); border: 2px solid rgba(59,31,10,0.1); transform: rotateY(180deg) translateZ(80px); }
-  .bun-face.right  { background: linear-gradient(145deg, #F5E8D5, #EDD5B8); border: 2px solid rgba(59,31,10,0.09); transform: rotateY(90deg) translateZ(80px); font-size: 3.2rem; }
-  .bun-face.left   { background: linear-gradient(145deg, #F0E0C8, #E8D0B0); border: 2px solid rgba(59,31,10,0.09); transform: rotateY(-90deg) translateZ(80px); font-size: 3.2rem; }
-  .bun-face.top    { background: linear-gradient(145deg, #FFF8F0, #F8EEDD); border: 2px solid rgba(59,31,10,0.07); transform: rotateX(90deg) translateZ(80px); font-size: 2.2rem; }
-  .bun-face.bottom { background: linear-gradient(145deg, #D5C0A8, #C8B090); border: 2px solid rgba(59,31,10,0.07); transform: rotateX(-90deg) translateZ(80px); font-size: 2.2rem; }
-
-  @media (max-width: 900px) {
-    .bun-face.front, .bun-face.back { transform: translateZ(55px); }
-    .bun-face.back   { transform: rotateY(180deg) translateZ(55px); }
-    .bun-face.right  { transform: rotateY(90deg) translateZ(55px); font-size: 2.2rem; }
-    .bun-face.left   { transform: rotateY(-90deg) translateZ(55px); font-size: 2.2rem; }
-    .bun-face.top    { transform: rotateX(90deg) translateZ(55px); font-size: 1.6rem; }
-    .bun-face.bottom { transform: rotateX(-90deg) translateZ(55px); font-size: 1.6rem; }
-  }
-
-  /* Floating emoji items orbiting the bun */
-  .float-item {
-    position: absolute; font-size: 2rem;
-    animation: floatOrbit linear infinite;
-    transform-origin: 0 0; pointer-events: none;
-  }
-  @media (max-width: 900px) { .float-item { font-size: 1.4rem; } }
-  @keyframes floatOrbit {
-    from { transform: rotate(0deg) translateX(var(--r)) rotate(0deg); }
-    to   { transform: rotate(360deg) translateX(var(--r)) rotate(-360deg); }
-  }
-
-  /* Crumbs */
-  .crumb {
-    position: absolute; border-radius: 50%;
-    background: var(--brown-lt); pointer-events: none;
-    animation: crumbFloat linear infinite;
-  }
-  @keyframes crumbFloat {
-    0%   { opacity: 0; transform: translateY(0) translateX(0) rotate(0); }
-    10%  { opacity: 0.6; }
-    90%  { opacity: 0.3; }
-    100% { opacity: 0; transform: translateY(-60px) translateX(var(--cx)) rotate(180deg); }
-  }
-
-  /* ════════════════════════════════════════════════════════════════
-     RIBBON
-  ════════════════════════════════════════════════════════════════ */
-  .ribbon {
-    background: var(--brown-dk);
-    padding: 0.9rem 0; overflow: hidden; white-space: nowrap;
-  }
-  .ribbon-track { display: inline-flex; animation: ribbonRoll 30s linear infinite; }
-  .ribbon:hover .ribbon-track { animation-play-state: paused; }
-  .ribbon-item {
-    font-family: var(--serif); font-size: 0.8rem; font-weight: 600;
-    letter-spacing: 0.2em; text-transform: uppercase;
-    color: var(--gold-lt); padding: 0 2.2rem;
-  }
-  @keyframes ribbonRoll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-
-  /* ════════════════════════════════════════════════════════════════
-     COMMON SECTION STYLES
-  ════════════════════════════════════════════════════════════════ */
-  .sw { max-width: 1200px; margin: 0 auto; padding: 7rem 3.5rem; }
-  @media (max-width: 768px) { .sw { padding: 5rem 1.4rem; } }
-
-  .eyebrow {
-    display: inline-block; font-size: 0.65rem; letter-spacing: 0.3em;
-    text-transform: uppercase; font-weight: 600;
-    color: var(--gold); margin-bottom: 1rem;
-  }
-
-  .sh {
-    font-family: var(--serif); font-size: clamp(2rem, 4vw, 3rem);
-    font-weight: 700; color: var(--brown-dk); line-height: 1.1; margin-bottom: 1.2rem;
-  }
-  .sh .w  { display: inline-block; overflow: hidden; }
-  .sh .wi { display: inline-block; transform: translateY(105%); opacity: 0; }
-
-  /* ════════════════════════════════════════════════════════════════
-     ABOUT
-  ════════════════════════════════════════════════════════════════ */
-  #about { background: var(--paper); position: relative; overflow: hidden; }
-
-  .about-watermark {
-    position: absolute; pointer-events: none; user-select: none;
-    font-family: var(--serif); font-weight: 900;
-    color: transparent; -webkit-text-stroke: 1px rgba(59,31,10,0.06);
-    white-space: nowrap; line-height: 1;
-  }
-  #wm1 { font-size: 18vw; top: -3%; left: -3%; }
-  #wm2 { font-size: 15vw; bottom: 5%; right: -4%; }
-
-  .about-grid {
-    display: grid; grid-template-columns: 1fr 1fr;
-    gap: 5rem; align-items: center; position: relative; z-index: 2;
-  }
-  @media (max-width: 768px) { .about-grid { grid-template-columns: 1fr; gap: 3rem; } }
-
-  .rl  { overflow: hidden; }
-  .rli { display: block; opacity: 0; transform: translateY(100%); }
-  .about-body { font-size: 0.93rem; color: var(--brown-md); line-height: 1.85; }
-
-  /* Stacked tower cards */
-  .card-tower {
-    position: relative; height: 360px;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .tower-card {
-    position: absolute; width: 220px;
-    background: var(--white);
-    border: 1px solid var(--border-lt);
-    box-shadow: 0 8px 40px rgba(59,31,10,0.1), 0 2px 8px rgba(59,31,10,0.06);
-    padding: 1.6rem 1.4rem; text-align: center;
-    transition: transform 0.4s var(--ease-out-expo), box-shadow 0.4s ease;
-    cursor: none;
-  }
-  .tower-card:hover { box-shadow: 0 20px 60px rgba(59,31,10,0.18); z-index: 10; }
-  .tower-card:nth-child(1) { transform: rotate(-8deg) translateY(30px); z-index: 1; background: var(--paper-2); }
-  .tower-card:nth-child(2) { transform: rotate(4deg) translateY(10px); z-index: 2; }
-  .tower-card:nth-child(3) { transform: rotate(-2deg); z-index: 3; }
-  .tower-card:nth-child(1):hover { transform: rotate(-12deg) translateY(50px) scale(1.04); }
-  .tower-card:nth-child(2):hover { transform: rotate(7deg) translateY(20px) scale(1.04); }
-  .tower-card:nth-child(3):hover { transform: rotate(-4deg) translateY(-10px) scale(1.06); }
-  .tc-emoji { font-size: 2.4rem; margin-bottom: 0.6rem; }
-  .tc-label { font-family: var(--serif); font-size: 1rem; font-weight: 700; color: var(--brown-dk); margin-bottom: 0.2rem; }
-  .tc-sub { font-size: 0.75rem; color: var(--brown-lt); }
-
-  /* ════════════════════════════════════════════════════════════════
-     MENU / SPECIALTIES
-  ════════════════════════════════════════════════════════════════ */
-  #specialties { background: var(--white); }
-
-  .spec-intro {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: end;
-    margin-bottom: 3.5rem;
-  }
-  @media (max-width: 768px) { .spec-intro { grid-template-columns: 1fr; gap: 1rem; } }
-  .spec-desc { font-size: 0.9rem; color: var(--brown-md); line-height: 1.8; }
-
-  .products-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6rem;
-  }
-  @media (max-width: 900px) { .products-grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 520px)  { .products-grid { grid-template-columns: 1fr; } }
-
-  .product-card {
-    background: var(--off-white);
-    border: 1px solid var(--border-lt);
-    padding: 2.2rem 1.8rem;
-    position: relative; overflow: hidden; cursor: none;
-    transition: box-shadow 0.3s ease, transform 0.3s ease;
-    will-change: transform;
-  }
-  .product-card:hover {
-    box-shadow: 0 20px 50px rgba(59,31,10,0.13);
-    transform: translateY(-5px);
-  }
-  /* Shimmer sweep */
-  .product-card::before {
-    content: '';
-    position: absolute; top: 0; left: -100%; width: 60%; height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
-    transform: skewX(-15deg);
-    transition: left 0.55s ease;
-  }
-  .product-card:hover::before { left: 160%; }
-  /* Bottom accent bar */
-  .product-card::after {
-    content: '';
-    position: absolute; bottom: 0; left: 0;
-    height: 3px; width: 0%;
-    background: linear-gradient(90deg, var(--brown-dk), var(--gold));
-    transition: width 0.4s var(--ease-out-expo);
-  }
-  .product-card:hover::after { width: 100%; }
-
-  /* Circular emoji icon */
-  .prod-emoji-wrap {
-    width: 72px; height: 72px; margin-bottom: 1.2rem;
-    display: flex; align-items: center; justify-content: center;
-    background: var(--paper); border: 1px solid var(--border-lt);
-    border-radius: 50%; font-size: 2.4rem;
-    transition: transform 0.25s ease; will-change: transform;
-  }
-  .product-card:hover .prod-emoji-wrap { animation: emojiWobble 0.5s ease-in-out 2; }
-  @keyframes emojiWobble {
-    0%,100% { transform: rotate(0deg) scale(1); }
-    25%     { transform: rotate(-6deg) scale(1.08); }
-    75%     { transform: rotate(6deg) scale(1.08); }
-  }
-
-  .prod-name { font-family: var(--serif); font-size: 1.25rem; font-weight: 700; color: var(--brown-dk); margin-bottom: 0.5rem; }
-  .prod-desc { font-size: 0.83rem; color: var(--brown-md); font-style: italic; line-height: 1.65; }
-  .prod-tag {
-    display: inline-block; margin-top: 1.1rem;
-    font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase;
-    font-weight: 600; color: var(--gold);
-    border: 1px solid rgba(201,135,58,0.35); padding: 0.2rem 0.65rem;
-  }
-
-  /* ════════════════════════════════════════════════════════════════
-     3D BUN SHOWCASE — hover to jiggle
-  ════════════════════════════════════════════════════════════════ */
-  #showcase {
-    background: var(--paper);
-    padding: 6rem 0; overflow: hidden; position: relative;
-  }
-  #showcase::before {
-    content: '';
-    position: absolute; inset: 0;
-    background: repeating-linear-gradient(
-      90deg,
-      rgba(59,31,10,0.025) 0px, rgba(59,31,10,0.025) 1px,
-      transparent 1px, transparent 60px
-    );
-    pointer-events: none;
-  }
-
-  .showcase-header { text-align: center; margin-bottom: 4rem; padding: 0 3.5rem; }
-  .showcase-sub { font-size: 0.9rem; color: var(--brown-md); margin-top: 0.5rem; }
-
-  .items-3d-row {
-    display: flex; justify-content: center; align-items: flex-end;
-    gap: 2.5rem; padding: 2rem 3.5rem 4rem; flex-wrap: wrap;
-  }
-
-  /* ── Showcase item card ─────────────────────────────────────── */
-  .item-3d { display: flex; flex-direction: column; align-items: center; gap: 0.9rem; cursor: none; }
-
-  .item-3d-box {
-    width: 140px; height: 140px;
-    position: relative;
-    display: flex; align-items: center; justify-content: center;
-    background: var(--white);
-    border: 1.5px solid var(--border-lt);
-    border-radius: 20px;
-    box-shadow: 0 6px 24px rgba(59,31,10,0.10);
-    transition: box-shadow 0.4s ease, border-color 0.4s ease, background 0.4s ease;
-    /* clip sides/top but let bottom overflow for drips */
-    clip-path: inset(-40px -4px -40px -4px round 20px);
-  }
-  @media (max-width: 600px) { .item-3d-box { width: 100px; height: 100px; border-radius: 14px; } }
-
-  .item-3d-box:hover {
-    box-shadow: 0 20px 56px rgba(59,31,10,0.18);
-    border-color: var(--brown-lt);
-  }
-
-  /* Bun image — fills the card, rounded to match */
-  .item-img {
-    width: 100%; height: 100%;
-    object-fit: cover;
-    border-radius: 18px;
-    display: block;
-    position: relative; z-index: 2;
-    animation: idleFloat 4s ease-in-out infinite;
-    animation-delay: var(--bd, 0s);
-    transform-origin: center bottom;
-    user-select: none;
-    pointer-events: none;
-  }
-  /* Emoji fallback shown when image absent / onerror */
-  .item-emoji-fb {
-    font-size: 4rem; line-height: 1;
-    display: none; position: relative; z-index: 2;
-    animation: idleFloat 4s ease-in-out infinite;
-    animation-delay: var(--bd, 0s);
-    transform-origin: center bottom;
-    user-select: none;
-  }
-  .item-emoji-fb.active { display: block; }
-  @media (max-width: 600px) {
-    .item-img { border-radius: 12px; }
-    .item-emoji-fb { font-size: 2.8rem; }
-  }
-
-  @keyframes idleFloat {
-    0%,100% { transform: translateY(0) rotate(-1.5deg); }
-    50%     { transform: translateY(-5px) rotate(1.5deg); }
-  }
-
-  /* ── Per-item hover animations (slower, smoother) ────────────── */
-
-  /* Butter: warm bounce */
-  .item-3d[data-type="butter"]:hover .item-img,
-  .item-3d[data-type="butter"]:hover .item-emoji-fb {
-    animation: butterBounce 1.2s cubic-bezier(0.36,0.07,0.19,0.97) infinite;
-  }
-  @keyframes butterBounce {
-    0%,100% { transform: translateY(0)    scale(1)    rotate(0deg); }
-    25%     { transform: translateY(-12px) scale(1.08) rotate(-3deg); }
-    50%     { transform: translateY(-4px)  scale(0.97) rotate(1.5deg); }
-    75%     { transform: translateY(-9px)  scale(1.05) rotate(-1.5deg); }
-  }
-  .item-3d[data-type="butter"]:hover .item-3d-box {
-    background: linear-gradient(145deg,#FFFBEE,#FFF5D0);
-    box-shadow: 0 0 0 6px rgba(232,201,122,0.2), 0 20px 56px rgba(59,31,10,0.14);
-  }
-
-  /* Jam: gentle sway */
-  .item-3d[data-type="jam"]:hover .item-img,
-  .item-3d[data-type="jam"]:hover .item-emoji-fb {
-    animation: jamSway 1.4s ease-in-out infinite;
-  }
-  @keyframes jamSway {
-    0%,100% { transform: translateY(0)   rotate(0deg)  scale(1); }
-    30%     { transform: translateY(-8px) rotate(-3deg) scale(1.06); }
-    60%     { transform: translateY(-3px) rotate(2deg)  scale(1.03); }
-  }
-  .item-3d[data-type="jam"]:hover .item-3d-box {
-    background: linear-gradient(145deg,#FFF4F4,#FFE6E6);
-    box-shadow: 0 0 0 6px rgba(192,57,43,0.13), 0 20px 56px rgba(59,31,10,0.14);
-  }
-
-  /* Oreo: slow rocking roll */
-  .item-3d[data-type="oreo"]:hover .item-img,
-  .item-3d[data-type="oreo"]:hover .item-emoji-fb {
-    animation: oreoRock 1.1s ease-in-out infinite;
-  }
-  @keyframes oreoRock {
-    0%,100% { transform: rotate(0deg)    scale(1);    }
-    25%     { transform: rotate(-10deg)  scale(1.08); }
-    75%     { transform: rotate(10deg)   scale(1.08); }
-  }
-  .item-3d[data-type="oreo"]:hover .item-3d-box {
-    background: linear-gradient(145deg,#222,#111);
-    box-shadow: 0 0 0 6px rgba(255,255,255,0.09), 0 20px 56px rgba(0,0,0,0.38);
-  }
-
-  /* Dark Choco: slow pulse + lean */
-  .item-3d[data-type="choco"]:hover .item-img,
-  .item-3d[data-type="choco"]:hover .item-emoji-fb {
-    animation: chocoLean 1.3s ease-in-out infinite;
-  }
-  @keyframes chocoLean {
-    0%,100% { transform: translateY(0)   rotate(0deg)  scale(1); }
-    35%     { transform: translateY(-7px) rotate(-4deg) scale(1.07); }
-    65%     { transform: translateY(-3px) rotate(3deg)  scale(1.04); }
-  }
-  .item-3d[data-type="choco"]:hover .item-3d-box {
-    background: linear-gradient(145deg,#3D1A00,#200C00);
-    box-shadow: 0 0 0 6px rgba(92,42,10,0.28), 0 20px 56px rgba(0,0,0,0.42);
-  }
-
-  /* Boost: energetic spring */
-  .item-3d[data-type="boost"]:hover .item-img,
-  .item-3d[data-type="boost"]:hover .item-emoji-fb {
-    animation: boostSpring 0.9s cubic-bezier(0.36,0.07,0.19,0.97) infinite;
-  }
-  @keyframes boostSpring {
-    0%,100% { transform: translateY(0)    rotate(0deg)  scale(1); }
-    20%     { transform: translateY(-13px) rotate(-4deg) scale(1.1); }
-    45%     { transform: translateY(-2px)  rotate(2deg)  scale(0.97); }
-    70%     { transform: translateY(-8px)  rotate(-2deg) scale(1.06); }
-  }
-  .item-3d[data-type="boost"]:hover .item-3d-box {
-    background: linear-gradient(145deg,#FFFBE0,#FFF5A0);
-    box-shadow: 0 0 0 6px rgba(255,200,0,0.22), 0 20px 56px rgba(59,31,10,0.14);
-  }
-
-  /* Tea: cosy warmth */
-  .item-3d[data-type="tea"]:hover .item-img,
-  .item-3d[data-type="tea"]:hover .item-emoji-fb {
-    animation: teaWarm 2.2s ease-in-out infinite;
-  }
-  @keyframes teaWarm {
-    0%,100% { transform: translateY(0)   rotate(-1deg) scale(1);    }
-    50%     { transform: translateY(-5px) rotate(1deg)  scale(1.04); }
-  }
-  .item-3d[data-type="tea"]:hover .item-3d-box {
-    background: linear-gradient(145deg,#FFF8F0,#FFF0E0);
-    box-shadow: 0 0 0 6px rgba(196,122,42,0.16), 0 20px 56px rgba(59,31,10,0.14);
-  }
-
-  /* ── Drips — originate from card bottom edge ─────────────────── */
-  /*
-     .drip-row sits at the very bottom of the card (inside),
-     drips extend downward with border-radius bulge at tip.
-  */
-  .drip-row {
-    position: absolute; bottom: 0; left: 0; right: 0;
-    height: 0; display: flex; justify-content: center;
-    gap: 14px; pointer-events: none; z-index: 4;
-    overflow: visible;
-  }
-  .drip {
-    width: 9px;
-    height: 0;
-    border-radius: 0 0 6px 6px;
-    opacity: 0;
-    transform-origin: top center;
-    transition: height 0.55s cubic-bezier(0.22,1,0.36,1),
-                opacity 0.25s ease;
-  }
-  .drip:nth-child(2) { transition-delay: 0.18s; width: 7px; }
-  .drip:nth-child(3) { transition-delay: 0.32s; width: 8px; }
-
-  /* Jam drip colours */
-  .item-3d[data-type="jam"] .drip { background: #C0392B; }
-  .item-3d[data-type="jam"]:hover .drip { height: 26px; opacity: 1; }
-
-  /* Choco drip colours */
-  .item-3d[data-type="choco"] .drip { background: #4A1A00; }
-  .item-3d[data-type="choco"]:hover .drip { height: 32px; opacity: 1; }
-  .item-3d[data-type="choco"]:hover .drip:nth-child(2) { height: 22px; }
-
-  /* Drip tip bulge */
-  .drip::after {
-    content: '';
-    position: absolute; bottom: -4px; left: 50%;
-    transform: translateX(-50%);
-    width: 130%; height: 8px;
-    background: inherit;
-    border-radius: 50%;
-  }
-
-  /* ── Steam wisps ─────────────────────────────────────────────── */
-  .steam-wrap {
-    position: absolute; bottom: 100%; left: 50%;
-    transform: translateX(-50%);
-    width: 64px; height: 56px; pointer-events: none;
-    opacity: 0; transition: opacity 0.35s ease;
-    z-index: 5;
-  }
-  .item-3d[data-type="tea"]:hover .steam-wrap { opacity: 1; }
-
-  .steam {
-    position: absolute; bottom: 0;
-    width: 7px; border-radius: 50% 50% 0 0;
-    background: linear-gradient(to top, rgba(180,140,100,0.5), transparent);
-    animation: steamRise 2s ease-in-out infinite;
-    transform-origin: bottom center;
-  }
-  .steam:nth-child(1) { left: 8px;  height: 44px; animation-delay: 0s;    animation-duration: 1.9s; }
-  .steam:nth-child(2) { left: 28px; height: 36px; animation-delay: 0.5s;  animation-duration: 2.3s; width: 5px; }
-  .steam:nth-child(3) { left: 48px; height: 40px; animation-delay: 1.0s;  animation-duration: 2.0s; }
-  @keyframes steamRise {
-    0%   { transform: scaleX(1)    translateY(0)     skewX(0deg);   opacity: 0; }
-    15%  { opacity: 0.75; }
-    55%  { transform: scaleX(1.5)  translateY(-26px)  skewX(10deg); opacity: 0.45; }
-    100% { transform: scaleX(0.5)  translateY(-56px)  skewX(-6deg); opacity: 0; }
-  }
-
-  /* ── Sparkle dots ─────────────────────────────────────────────── */
-  .sparkle {
-    position: absolute; border-radius: 50%;
-    background: var(--gold-lt); pointer-events: none;
-  }
-
-  .item-3d-label { font-family: var(--serif); font-size: 0.9rem; font-weight: 700; color: var(--brown-dk); text-align: center; }
-  .item-3d-hint  { font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--brown-lt); transition: color 0.2s; }
-  .item-3d:hover .item-3d-hint { color: var(--gold); }
-
-  /* ════════════════════════════════════════════════════════════════
-     OUR STORY — horizontal-pinned scroll cards
-  ════════════════════════════════════════════════════════════════ */
-  #story { background: var(--white); overflow: hidden; }
-  .story-pin-h { height: 100vh; position: relative; }
-  .story-sticky {
-    position: relative; height: 100%;
-    display: flex; flex-direction: column; justify-content: center;
-    padding: 5rem 3.5rem; overflow: hidden;
-  }
-  @media (max-width: 768px) {
-    .story-pin-h { height: auto; }
-    .story-sticky { padding: 4rem 1.4rem; }
-  }
-
-  .story-intro { margin-bottom: 3rem; }
-  .story-track { display: flex; gap: 1.8rem; width: max-content; }
-
-  .story-card {
-    width: 340px; flex-shrink: 0;
-    background: var(--off-white); border: 1px solid var(--border-lt);
-    padding: 2.4rem 2rem;
-    opacity: 0; transform: translateX(80px);
-    position: relative; overflow: hidden;
-    transition: box-shadow 0.3s ease;
-  }
-  @media (max-width: 768px) {
-    .story-card { width: 100%; opacity: 1; transform: none; margin-bottom: 1.4rem; }
-    .story-track { flex-direction: column; width: 100%; }
-  }
-  .story-card:hover { box-shadow: 0 12px 40px rgba(59,31,10,0.1); }
-
-  /* Accent bar top */
-  .story-card::before {
-    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
-    background: linear-gradient(90deg, var(--brown-dk), var(--gold));
-    transform: scaleX(0); transform-origin: left;
-    transition: transform 0.5s var(--ease-out-expo);
-  }
-  .story-card.live::before { transform: scaleX(1); }
-
-  .story-num { font-family: var(--serif); font-size: 4rem; font-weight: 900; color: rgba(59,31,10,0.1); line-height: 1; margin-bottom: 0.8rem; }
-  .story-title { font-family: var(--serif); font-size: 1.35rem; font-weight: 700; color: var(--brown-dk); margin-bottom: 0.6rem; }
-  .story-text  { font-size: 0.86rem; color: var(--brown-md); line-height: 1.75; }
-
-  /* ════════════════════════════════════════════════════════════════
-     STATS
-  ════════════════════════════════════════════════════════════════ */
-  #whyus { background: var(--brown-dk); }
-
-  .stats-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
-    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.08);
-  }
-  @media (max-width: 768px) { .stats-grid { grid-template-columns: 1fr; } }
-
-  .stat-card {
-    background: var(--brown-dk); padding: 3rem 2rem; text-align: center;
-    position: relative; overflow: hidden;
-    opacity: 0; transform: translateY(24px);
-    transition: background 0.3s ease;
-  }
-  .stat-card:hover { background: #2A1208; }
-  .stat-card::after {
-    content: '';
-    position: absolute; bottom: 0; left: 25%; right: 25%; height: 1px;
-    background: linear-gradient(90deg, transparent, var(--gold), transparent);
-  }
-  .stat-num { font-family: var(--serif); font-size: clamp(3rem, 5vw, 4.5rem); font-weight: 900; color: var(--gold-lt); line-height: 1; margin-bottom: 0.5rem; }
-  .stat-sfx  { font-size: 0.55em; color: var(--gold); vertical-align: super; }
-  .stat-lbl  { font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(200,168,130,0.65); font-weight: 500; }
-
-  /* ════════════════════════════════════════════════════════════════
-     ORDER / CONTACT
-  ════════════════════════════════════════════════════════════════ */
-  #order { background: var(--off-white); position: relative; overflow: hidden; }
-
-  /* Decorative background circles */
-  #order::before {
-    content: '';
-    position: absolute; top: -30%; right: -10%;
-    width: 60vw; height: 60vw; border-radius: 50%;
-    border: 1px solid var(--border-lt); pointer-events: none;
-  }
-  #order::after {
-    content: '';
-    position: absolute; top: -15%; right: 5%;
-    width: 40vw; height: 40vw; border-radius: 50%;
-    border: 1px solid var(--border-lt); pointer-events: none;
-  }
-
-  .order-grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start;
-  }
-  @media (max-width: 868px) { .order-grid { grid-template-columns: 1fr; gap: 3rem; } }
-
-  .order-heading {
-    font-family: var(--serif); font-size: clamp(2.5rem, 4.5vw, 4rem);
-    font-weight: 900; color: var(--brown-dk); line-height: 1.0; margin-bottom: 1.2rem;
-  }
-  .order-heading em { font-style: italic; color: var(--gold); }
-  .order-sub { font-size: 0.9rem; color: var(--brown-md); margin-bottom: 2.2rem; line-height: 1.75; }
-
-  .order-btns { display: flex; flex-direction: column; gap: 0.9rem; margin-bottom: 2.4rem; }
-  .order-btns .btn { justify-content: center; }
-
-  /* Burst wrap */
-  .bw { position: relative; display: inline-block; }
-  .bp { position: absolute; width: 6px; height: 6px; border-radius: 50%; pointer-events: none; opacity: 0; top: 50%; left: 50%; }
-
-  .chips { display: flex; flex-direction: column; gap: 0.7rem; }
-  .chip {
-    display: flex; align-items: center; gap: 0.7rem;
-    font-size: 0.83rem; color: var(--brown-md); text-decoration: none;
-    padding: 0.65rem 1rem; border: 1px solid var(--border-lt);
-    transition: border-color 0.2s, color 0.2s, background 0.2s;
-    cursor: none;
-  }
-  .chip:hover { border-color: var(--gold); color: var(--gold); background: rgba(201,135,58,0.04); }
-  .chip-icon { font-size: 1.1rem; flex-shrink: 0; }
-
-  /* Map embed */
-  .order-map iframe {
-    width: 100%; height: 340px; border: 1px solid var(--border-lt);
-    filter: sepia(10%) saturate(80%) brightness(92%);
-    display: block;
-  }
-
-  /* ════════════════════════════════════════════════════════════════
-     FOOTER
-  ════════════════════════════════════════════════════════════════ */
-  footer {
-    background: var(--espresso);
-    padding: 4rem 2rem 3rem; text-align: center;
-  }
-  .footer-logo {
-    font-family: var(--serif); font-size: 1.8rem; font-weight: 900;
-    color: var(--off-white); margin-bottom: 0.4rem;
-  }
-  .footer-logo em { font-style: italic; color: var(--gold); }
-  .footer-sub {
-    font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase;
-    color: rgba(200,168,130,0.4); margin-bottom: 1.8rem;
-  }
-  .footer-links {
-    display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap; margin-bottom: 2rem;
-  }
-  .footer-links a {
-    font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase;
-    color: rgba(200,168,130,0.5); text-decoration: none; transition: color 0.2s;
-  }
-  .footer-links a:hover { color: var(--gold); }
-  .footer-hr { width: 40px; height: 1px; background: rgba(200,168,130,0.15); margin: 0 auto 1.5rem; }
-  .footer-copy { font-size: 0.7rem; color: rgba(200,168,130,0.3); }
-  .footer-loc  { font-size: 0.7rem; color: rgba(200,168,130,0.22); margin-top: 0.3rem; }
-
-  /* ════════════════════════════════════════════════════════════════
-     FLOATING WHATSAPP FAB
-  ════════════════════════════════════════════════════════════════ */
-  #wa-fab {
-    position: fixed; bottom: 28px; right: 28px; z-index: 800;
-    width: 56px; height: 56px; border-radius: 50%;
-    background: var(--green-wa); color: #fff;
-    display: flex; align-items: center; justify-content: center;
-    text-decoration: none;
-    box-shadow: 0 4px 20px rgba(37,211,102,0.4);
-    transform: translateX(100px); opacity: 0;
-    transition: transform 0.4s var(--ease-out-expo), opacity 0.4s ease;
-    animation: fabPulse 2.5s ease-in-out infinite;
-  }
-  #wa-fab.visible { transform: translateX(0); opacity: 1; }
-  @keyframes fabPulse {
-    0%,100% { box-shadow: 0 4px 20px rgba(37,211,102,0.4); }
-    50%      { box-shadow: 0 4px 40px rgba(37,211,102,0.65), 0 0 0 8px rgba(37,211,102,0.1); }
-  }
-  @media (max-width: 768px) { #wa-fab { transform: translateX(0); opacity: 1; } }
-
-  /* ════════════════════════════════════════════════════════════════
-     TOAST
-  ════════════════════════════════════════════════════════════════ */
-  #toast {
-    position: fixed; bottom: 100px; left: 50%;
-    transform: translateX(-50%) translateY(20px);
-    background: var(--brown-dk); color: var(--cream);
-    padding: 14px 28px; border-radius: 100px;
-    font-family: var(--sans); font-size: 14px; font-weight: 500;
-    z-index: 10000; opacity: 0;
-    transition: opacity 0.3s ease, transform 0.3s ease;
-    white-space: nowrap; pointer-events: none;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
-  }
-  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bun Fit | Handmade filled buns in Thiruvanmiyur, Chennai</title>
+<meta name="description" content="Handmade milk buns with bold fillings in Thiruvanmiyur, Chennai. Open every day, 9 am to 9 pm. Order on WhatsApp, or ask about buns for your office, event or café.">
+<meta name="theme-color" content="#FFF7EA">
+<link rel="canonical" href="https://bunfit.in/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bun Fit">
+<meta property="og:url" content="https://bunfit.in/">
+<meta property="og:title" content="Bun Fit | Chennai's boldest bun">
+<meta property="og:description" content="Handmade milk buns with bold fillings. Open every day in Thiruvanmiyur. Order on WhatsApp.">
+<meta property="og:image" content="https://bunfit.in/images/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&display=swap">
+<link rel="preload" as="image" href="images/buns/butter-bottom.webp">
+<link rel="preload" as="image" href="images/buns/butter-fill.webp">
+<link rel="preload" as="image" href="images/buns/butter-top.webp">
+<link rel="preload" as="image" href="images/buns/butter-whole.webp">
+<link rel="stylesheet" href="css/site.css">
+<script>/* hides the hero until the opening starts; the timer shows it anyway if site.js never runs */
+document.documentElement.classList.add('pre');setTimeout(function(){document.documentElement.classList.remove('pre')},2500)</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
+<script src="js/shop.js" defer></script>
+<script src="js/site.js" defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Bakery",
+  "name": "Bun Fit",
+  "url": "https://bunfit.in/",
+  "image": "https://bunfit.in/images/share.jpg",
+  "telephone": "+919498070073",
+  "address": { "@type": "PostalAddress", "streetAddress": "Dr Vasudevan Nagar Extension Road, Thiruvanmiyur", "addressLocality": "Chennai", "addressRegion": "Tamil Nadu", "postalCode": "600041", "addressCountry": "IN" },
+  "geo": { "@type": "GeoCoordinates", "latitude": 12.9871064, "longitude": 80.2582164 },
+  "openingHoursSpecification": { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "09:00", "closes": "21:00" },
+  "hasMap": "https://www.google.com/maps?cid=9931368582733454681",
+  "menu": "https://bunfit.in/#menu",
+  "sameAs": ["https://www.instagram.com/bunfit.in/"]
+}
+</script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
-<div id="progress-bar"></div>
+<header class="top" id="top">
+  <a class="brand" href="#hero" aria-label="Bun Fit home"><svg class="brand-mark" viewBox="0 0 30 24" aria-hidden="true"><path class="mark-lid" d="M1.5 12C1.5 5.4 7.4 1 15 1s13.5 4.4 13.5 11z"/><path d="M1.5 15.5h27v1.8c0 3.3-2.6 5.7-6 5.7h-15c-3.4 0-6-2.4-6-5.7z"/></svg><span>Bun Fit</span></a>
+  <nav class="nav" id="nav" aria-label="Main">
+    <a href="#menu">Menu</a>
+    <a href="#bulk">Bulk orders</a>
+    <a href="#story">Our story</a>
+    <a href="#find-us">Find us</a>
+  </nav>
+  <a class="btn btn-dark top-cta" data-order href="https://wa.me/919498070073" target="_blank" rel="noopener"><span>Order<span class="top-more"> on WhatsApp</span></span><svg class="arw" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h11M7.5 2.5 12 7l-4.5 4.5"/></svg></a>
+  <button class="nav-toggle" type="button" aria-label="Site navigation" aria-controls="nav" aria-expanded="false" hidden><span></span><span></span></button>
+</header>
 
-<!-- Load overlay -->
-<div id="overlay">
-  <div id="overlay-logo">Bun <em>Fit</em></div>
-</div>
+<main id="main">
 
-<!-- Cursor -->
-<div id="cursor-dot"></div>
-<div id="cursor-ring"></div>
+<section class="open" id="hero" aria-label="Introduction">
+  <div class="open-stage">
 
-<!-- Toast (logo easter egg) -->
-<div id="toast" role="alert" aria-live="polite"></div>
+    <div class="hero-copy">
+      <h1 class="h1"><span class="line"><span class="line-in">Chennai&#8217;s</span></span> <span class="line"><span class="line-in">boldest bun.</span></span></h1>
+      <div class="hero-side">
+        <p class="lede">Soft milk buns with fillings that spill over, from classic butter to jet-black charcoal. Made by two founders who couldn&#8217;t find a bun worth eating.</p>
+        <div class="hero-act">
+          <a class="btn btn-dark" href="#menu">Order now<svg class="arw" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h11M7.5 2.5 12 7l-4.5 4.5"/></svg></a>
+          <a class="btn btn-line" href="#bulk">Bulk orders<svg class="arw" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h11M7.5 2.5 12 7l-4.5 4.5"/></svg></a>
+        </div>
+      </div>
+    </div>
+    <p class="hero-note"><span class="hero-note-in"><svg class="brand-mark" viewBox="0 0 30 24" aria-hidden="true"><path class="mark-lid" d="M1.5 12C1.5 5.4 7.4 1 15 1s13.5 4.4 13.5 11z"/><path d="M1.5 15.5h27v1.8c0 3.3-2.6 5.7-6 5.7h-15c-3.4 0-6-2.4-6-5.7z"/></svg>5.0 on Google. Open every day, 9 am to 9 pm.</span></p>
 
-<!-- Floating WhatsApp FAB -->
-<a id="wa-fab" href="https://wa.me/919498070073" target="_blank" rel="noopener" aria-label="Order on WhatsApp">
-  <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
-  </svg>
-</a>
+    <div class="buns" role="img" aria-label="A golden Butter Bun beside a jet-black Dark Choco Bun">
+      <div class="bun bun-g">
+        <span class="bun-shadow"></span>
+        <div class="bun-drop">
+          <img class="bun-bottom" src="images/buns/butter-bottom.webp" alt="" width="1200" height="923" decoding="async">
+          <img class="bun-fill" src="images/buns/butter-fill.webp" alt="" width="1200" height="923" decoding="async">
+          <img class="bun-top" src="images/buns/butter-top.webp" alt="" width="1200" height="923" decoding="async">
+        </div>
+        <div class="bun-body">
+          <div class="bun-layers">
+            <img class="bun-bottom" src="images/buns/butter-bottom.webp" alt="" width="1200" height="923" decoding="async">
+            <img class="bun-fill" src="images/buns/butter-fill.webp" alt="" width="1200" height="923" decoding="async">
+            <img class="bun-top" src="images/buns/butter-top.webp" alt="" width="1200" height="923" decoding="async">
+          </div>
+          <img class="bun-whole" src="images/buns/butter-whole.webp" alt="" width="1200" height="923" decoding="async">
+        </div>
+      </div>
+      <div class="bun bun-k">
+        <span class="bun-shadow"></span>
+        <div class="bun-body">
+          <div class="bun-layers">
+            <img class="bun-bottom" src="images/buns/choco-bottom.webp" alt="" width="1200" height="923" decoding="async">
+            <img class="bun-top" src="images/buns/choco-top.webp" alt="" width="1200" height="923" decoding="async">
+          </div>
+          <img class="bun-whole" src="images/buns/choco-whole.webp" alt="" width="1200" height="923" decoding="async">
+        </div>
+      </div>
+    </div>
 
-<!-- ════════════════════════════════════════════════════════════════
-     NAV
-════════════════════════════════════════════════════════════════ -->
-<nav id="navbar">
-  <!-- EDIT: Logo -->
-  <a href="#hero" class="nav-logo">Bun <em>Fit</em></a>
-  <ul class="nav-links">
-    <li><a href="#about">Story</a></li>
-    <li><a href="#specialties">Menu</a></li>
-    <li><a href="#showcase">Buns</a></li>
-    <li><a href="#order">Find Us</a></li>
-    <li><a href="https://wa.me/919498070073" class="nav-order" target="_blank" rel="noopener">Order Now</a></li>
+    <h2 class="h2 pair-title"><span class="line"><span class="line-in">Golden or charcoal?</span></span> <span class="line"><span class="line-in">Same obsession inside.</span></span></h2>
+
+    <i class="at at-hero" aria-hidden="true"></i>
+    <i class="at at-half" aria-hidden="true"></i>
+    <div class="at at-g">
+      <ul class="facts"><li class="fact" style="--y:0.2;--in:0.2"><i class="fact-line" aria-hidden="true"></i><i class="fact-dot" aria-hidden="true"></i><strong>Golden dome</strong><span>A soft milk bun, pillowy all the way through.</span></li><li class="fact" style="--y:0.55;--in:0.14"><i class="fact-line" aria-hidden="true"></i><i class="fact-dot" aria-hidden="true"></i><strong>Ivory cream</strong><span>Thick butter filling, right to the edge.</span></li><li class="fact" style="--y:0.86;--in:0.16"><i class="fact-line" aria-hidden="true"></i><i class="fact-dot" aria-hidden="true"></i><strong>The first one</strong><span>The bun that started it all.</span></li></ul>
+      <h3 class="bun-name">Butter Bun <span>The classic</span></h3>
+    </div>
+    <div class="at at-k">
+      <ul class="facts"><li class="fact" style="--y:0.2;--in:0.2"><i class="fact-line" aria-hidden="true"></i><i class="fact-dot" aria-hidden="true"></i><strong>Jet-black dome</strong><span>Charcoal bread, as dark as it looks.</span></li><li class="fact" style="--y:0.55;--in:0.14"><i class="fact-line" aria-hidden="true"></i><i class="fact-dot" aria-hidden="true"></i><strong>Molten chocolate</strong><span>It spills, glossy and rich, like a lava cake.</span></li><li class="fact" style="--y:0.86;--in:0.16"><i class="fact-line" aria-hidden="true"></i><i class="fact-dot" aria-hidden="true"></i><strong>Made to be seen</strong><span>Expect a photo before the first bite.</span></li></ul>
+      <h3 class="bun-name">Dark Choco Bun <span>The showstopper</span></h3>
+    </div>
+
+    <p class="lede pair-copy">Whichever side you pick, it&#8217;s made by hand, with no shortcuts. Every bun on the menu is deliberate, bold and Chennai-made.</p>
+  </div>
+</section>
+
+<section class="menu" id="menu" aria-labelledby="menu-title">
+  <div class="menu-head">
+    <h2 class="h2" id="menu-title"><span class="line"><span class="line-in">Five buns.</span></span> <span class="line"><span class="line-in">One hot tea.</span></span></h2>
+    <p class="lede">Each one is made by hand. Add what you like, then send us the whole order on WhatsApp.</p>
+  </div>
+  <ul class="items">
+      <li class="item" style="--i:0">
+        <span class="item-art"><span class="item-shadow"></span><img class="item-img item-butter" src="images/buns/butter.webp" alt="Butter Bun" width="800" height="615" loading="lazy" decoding="async"></span>
+        <h3 class="item-name">Butter Bun <span>The classic</span></h3>
+        <p class="item-text">Golden dome, ivory cream, pillowy all the way through. The one that started it all.</p>
+        <div class="item-act"><a class="btn btn-line item-buy" data-item="Butter Bun" href="https://wa.me/919498070073?text=Hi%20Bun%20Fit%21%20I%20would%20like%20to%20order%3A%20Butter%20Bun" target="_blank" rel="noopener" aria-label="Order Butter Bun on WhatsApp">Order<svg class="arw" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h11M7.5 2.5 12 7l-4.5 4.5"/></svg></a></div>
+      </li>
+      <li class="item" style="--i:1">
+        <span class="item-art"><span class="item-shadow"></span><img class="item-img item-jam" src="images/buns/jam.webp" alt="Bun Butter Jam" width="800" height="615" loading="lazy" decoding="async"></span>
+        <h3 class="item-name">Bun Butter Jam <span>Crowd favourite</span></h3>
+        <p class="item-text">Rich butter cream and sweet-tart ruby jam in the same bite.</p>
+        <div class="item-act"><a class="btn btn-line item-buy" data-item="Bun Butter Jam" href="https://wa.me/919498070073?text=Hi%20Bun%20Fit%21%20I%20would%20like%20to%20order%3A%20Bun%20Butter%20Jam" target="_blank" rel="noopener" aria-label="Order Bun Butter Jam on WhatsApp">Order<svg class="arw" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h11M7.5 2.5 12 7l-4.5 4.5"/></svg></a></div>
+      </li>
+      <li class="item" style="--i:2">
+        <span class="item-art"><span class="item-shadow"></span><img class="item-img item-oreo" src="images/buns/oreo.webp" alt="Oreo Bun" width="800" height="664" loading="lazy" decoding="async"></span>
+        <h3 class="item-name">Oreo Bun <span>Most photographed</span></h3>
+        <p class="item-text">Jet-black charcoal dome, sesame seeds like stars, white chocolate that overflows.</p>
+        <div class="item-act"><a class="btn btn-line item-buy" data-item="Oreo Bun" href="https://wa.me/919498070073?text=Hi%20Bun%20Fit%21%20I%20would%20like%20to%20order%3A%20Oreo%20Bun" target="_blank" rel="noopener" aria-label="Order Oreo Bun on WhatsApp">Order<svg class="arw" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h11M7.5 2.5 12 7l-4.5 4.5"/></svg></a></div>
+      </li>
+      <li class="item" style="--i:0">
+        <span class="item-art"><span class="item-shadow"></span><img class="item-img item-choco" src="images/buns/choco.webp" alt="Dark Choco Bun" width="800" height="615" loading="lazy" decoding="async"></span>
+        <h3 class="item-name">Dark Choco Bun <span>The showstopper</span></h3>
+        <p class="item-text">The same charcoal bun, filled with molten dark chocolate, glossy and rich.</p>
+        <div class="item-act"><a class="btn btn-line item-buy" data-item="Dark Choco Bun" href="https://wa.me/919498070073?text=Hi%20Bun%20Fit%21%20I%20would%20like%20to%20order%3A%20Dark%20Choco%20Bun" target="_blank" rel="noopener" aria-label="Order Dark Choco Bun on WhatsApp">Order<svg class="arw" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h11M7.5 2.5 12 7l-4.5 4.5"/></svg></a></div>
+      </li>
+      <li class="item" style="--i:1">
+        <span class="item-art"><span class="item-shadow"></span><img class="item-img item-malt" src="images/buns/malt.webp" alt="Boost / Horlicks Bun" width="800" height="615" loading="lazy" decoding="async"></span>
+        <h3 class="item-name">Boost / Horlicks Bun <span>Pure nostalgia</span></h3>
+        <p class="item-text">Warm malted filling. Boost for deep cocoa, Horlicks for creamy sweetness.</p>
+        <div class="item-act"><a class="btn btn-line item-buy" data-item="Boost Bun" href="https://wa.me/919498070073?text=Hi%20Bun%20Fit%21%20I%20would%20like%20to%20order%3A%20Boost%20Bun" target="_blank" rel="noopener" aria-label="Order Boost Bun on WhatsApp">Boost<svg class="arw" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h11M7.5 2.5 12 7l-4.5 4.5"/></svg></a><a class="btn btn-line item-buy" data-item="Horlicks Bun" href="https://wa.me/919498070073?text=Hi%20Bun%20Fit%21%20I%20would%20like%20to%20order%3A%20Horlicks%20Bun" target="_blank" rel="noopener" aria-label="Order Horlicks Bun on WhatsApp">Horlicks<svg class="arw" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h11M7.5 2.5 12 7l-4.5 4.5"/></svg></a></div>
+      </li>
+      <li class="item" style="--i:2">
+        <span class="item-art"><span class="item-shadow"></span><img class="item-img item-tea" src="images/buns/tea.webp" alt="Hot Tea" width="560" height="804" loading="lazy" decoding="async"></span>
+        <h3 class="item-name">Hot Tea <span>The loyal sidekick</span></h3>
+        <p class="item-text">South Indian cutting chai, warm and fragrant. No bun visit is complete without it.</p>
+        <div class="item-act"><a class="btn btn-line item-buy" data-item="Hot Tea" href="https://wa.me/919498070073?text=Hi%20Bun%20Fit%21%20I%20would%20like%20to%20order%3A%20Hot%20Tea" target="_blank" rel="noopener" aria-label="Order Hot Tea on WhatsApp">Order<svg class="arw" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h11M7.5 2.5 12 7l-4.5 4.5"/></svg></a></div>
+      </li>
   </ul>
-  <!-- Mobile: CSS-only hamburger -->
-  <input type="checkbox" id="nav-toggle" />
-  <label for="nav-toggle" style="cursor:none;">
-    <div class="nav-hamburger" aria-label="Toggle menu">
-      <span></span><span></span><span></span>
-    </div>
-  </label>
-  <div class="mobile-menu">
-    <a href="#about"      onclick="document.getElementById('nav-toggle').checked=false">Story</a>
-    <a href="#specialties" onclick="document.getElementById('nav-toggle').checked=false">Menu</a>
-    <a href="#showcase"   onclick="document.getElementById('nav-toggle').checked=false">Buns</a>
-    <a href="#order"      onclick="document.getElementById('nav-toggle').checked=false">Find Us</a>
-    <a href="https://wa.me/919498070073" target="_blank" rel="noopener">Order Now</a>
-  </div>
-</nav>
-
-<!-- ════════════════════════════════════════════════════════════════
-     HERO — split layout
-════════════════════════════════════════════════════════════════ -->
-<section id="hero">
-  <div class="hero-bg-text" aria-hidden="true">BUN</div>
-
-  <!-- Left: copy -->
-  <div class="hero-left">
-    <!-- EDIT: Badge text -->
-    <div class="hero-badge" id="hero-badge">
-      <div class="hero-badge-dot"></div>
-      Chennai's Boldest Bun Shop
-    </div>
-
-    <!-- EDIT: Headline -->
-    <h1 class="hero-title" id="hero-t1" aria-label="Bun"></h1>
-    <div class="hero-title-italic" id="hero-t2">Fit.</div>
-
-    <!-- EDIT: Description -->
-    <p class="hero-desc" id="hero-desc">
-      Six fillings. Two founders. One obsession. Prakash and Kaviarasu
-      are redefining the humble bun — from classic butter to jet-black
-      charcoal creations that spill white chocolate — right here in Chennai.
-    </p>
-
-    <div class="hero-ctas" id="hero-ctas">
-      <a href="#specialties" class="btn btn-outline" data-magnetic>See the Menu</a>
-      <div class="bw" id="hero-burst">
-        <a href="https://wa.me/919498070073" target="_blank" rel="noopener" class="btn btn-dark" data-magnetic id="wa-hero-btn">
-          💬 &nbsp;Order on WhatsApp
-        </a>
-      </div>
-    </div>
-  </div>
-
-  <!-- Right: 3D bun stage -->
-  <div class="hero-right">
-    <div class="bun-stage" id="bun-stage">
-      <!-- Orbit rings -->
-      <div class="orbit-ring" style="width:320px;height:320px;"></div>
-      <div class="orbit-ring" style="width:240px;height:240px;"></div>
-      <div class="orbit-ring" style="width:400px;height:400px;"></div>
-
-      <!-- Central 3D CSS bun cube -->
-      <div class="bun-3d" id="hero-bun">
-        <div class="bun-inner">
-          <div class="bun-face front">🍞</div>
-          <div class="bun-face back">🍞</div>
-          <div class="bun-face right">🌑</div>
-          <div class="bun-face left">🤎</div>
-          <div class="bun-face top">✨</div>
-          <div class="bun-face bottom">☕</div>
-        </div>
-      </div>
-
-      <!-- Floating bun emoji items orbiting the cube -->
-      <div class="float-item" style="top:50%;left:50%;--r:165px;animation-duration:8s;"            aria-hidden="true">🍞</div>
-      <div class="float-item" style="top:50%;left:50%;--r:150px;animation-duration:11s;animation-delay:-3s;"  aria-hidden="true">🌑</div>
-      <div class="float-item" style="top:50%;left:50%;--r:175px;animation-duration:14s;animation-delay:-6s;"  aria-hidden="true">🍫</div>
-      <div class="float-item" style="top:50%;left:50%;--r:155px;animation-duration:9s;animation-delay:-2s;"   aria-hidden="true">☕</div>
-      <div class="float-item" style="top:50%;left:50%;--r:160px;animation-duration:13s;animation-delay:-8s;"  aria-hidden="true">🤎</div>
-      <div class="float-item" style="top:50%;left:50%;--r:170px;animation-duration:10s;animation-delay:-5s;"  aria-hidden="true">✨</div>
-
-      <!-- Crumbs (JS populated) -->
-      <div id="crumbs" aria-hidden="true"></div>
-    </div>
-  </div>
-
-  <div class="scroll-cue" aria-hidden="true">
-    <div class="scroll-line"></div>
-    <span>Scroll to explore</span>
+  <div class="how">
+    <h3 class="how-title">How ordering works</h3>
+    <ol class="how-steps">
+      <li><strong>Pick your buns</strong><span>Add as many as you like from the menu.</span></li>
+      <li><strong>Send the order</strong><span>WhatsApp opens with your list already written.</span></li>
+      <li><strong>We confirm</strong><span>We reply with today&#8217;s stock and your total.</span></li>
+    </ol>
+    <p class="how-note">Allergies or a special request? Tell us in the chat before you order.</p>
   </div>
 </section>
 
-<!-- ════════════════════════════════════════════════════════════════
-     RIBBON
-════════════════════════════════════════════════════════════════ -->
-<div class="ribbon" aria-hidden="true">
-  <div class="ribbon-track">
-    <!-- EDIT: Ribbon items (duplicated for seamless loop) -->
-    <span class="ribbon-item">✦ Butter Bun</span>
-    <span class="ribbon-item">✦ Bun Butter Jam</span>
-    <span class="ribbon-item">✦ Oreo Bun</span>
-    <span class="ribbon-item">✦ Dark Choco Bun</span>
-    <span class="ribbon-item">✦ Boost Bun</span>
-    <span class="ribbon-item">✦ Horlicks Bun</span>
-    <span class="ribbon-item">✦ Hot Tea</span>
-    <span class="ribbon-item">✦ Chennai Made</span>
-    <span class="ribbon-item">✦ Butter Bun</span>
-    <span class="ribbon-item">✦ Bun Butter Jam</span>
-    <span class="ribbon-item">✦ Oreo Bun</span>
-    <span class="ribbon-item">✦ Dark Choco Bun</span>
-    <span class="ribbon-item">✦ Boost Bun</span>
-    <span class="ribbon-item">✦ Horlicks Bun</span>
-    <span class="ribbon-item">✦ Hot Tea</span>
-    <span class="ribbon-item">✦ Chennai Made</span>
-  </div>
-</div>
-
-<!-- ════════════════════════════════════════════════════════════════
-     ABOUT
-════════════════════════════════════════════════════════════════ -->
-<section id="about">
-  <div class="about-watermark" id="wm1" aria-hidden="true">BUNS</div>
-  <div class="about-watermark" id="wm2" aria-hidden="true">BOLD</div>
-
-  <div class="sw">
-    <div class="about-grid">
-      <div>
-        <span class="eyebrow">Who We Are</span>
-        <!-- EDIT: About heading -->
-        <h2 class="sh">Two guys from Chennai with one obsession</h2>
-
-        <div class="about-body">
-          <!-- EDIT: Story text -->
-          <div class="rl"><span class="rli">Prakash and Kaviarasu didn't set out to</span></div>
-          <div class="rl"><span class="rli">open a shop. They set out to find a bun</span></div>
-          <div class="rl"><span class="rli">worth eating. When they couldn't find one,</span></div>
-          <div class="rl"><span class="rli">they built Bun Fit.</span></div>
-          <br>
-          <div class="rl"><span class="rli">From the pillow-soft Butter Bun to the</span></div>
-          <div class="rl"><span class="rli">jet-black Oreo Bun — white chocolate spilling</span></div>
-          <div class="rl"><span class="rli">over dark charcoal bread — every item on</span></div>
-          <div class="rl"><span class="rli">the menu is deliberate, bold, and Chennai-made.</span></div>
-          <br>
-          <div class="rl"><span class="rli">No shortcuts. No compromises.</span></div>
-          <div class="rl"><span class="rli">Just the best bun you'll ever eat.</span></div>
-        </div>
-      </div>
-
-      <!-- Stacked tower cards -->
-      <div class="card-tower">
-        <div class="tower-card">
-          <div class="tc-emoji">🌑</div>
-          <div class="tc-label">Oreo Bun</div>
-          <div class="tc-sub">Most photographed</div>
-        </div>
-        <div class="tower-card">
-          <div class="tc-emoji">🍫</div>
-          <div class="tc-label">Dark Choco Bun</div>
-          <div class="tc-sub">The showstopper</div>
-        </div>
-        <div class="tower-card">
-          <div class="tc-emoji">🍞</div>
-          <div class="tc-label">Butter Bun</div>
-          <div class="tc-sub">The one that started it all</div>
-        </div>
-      </div>
-    </div>
+<section class="said" aria-label="What customers say">
+  <blockquote class="said-quote"><p>&#8220;The buns are so soft, fresh, and delicious.&#8221;</p></blockquote>
+  <div class="said-by">
+    <p>Naveen V., Google review</p>
+    <p class="said-score"><strong>5.0</strong><span>out of 5 on Google, from 7 reviews</span></p>
+    <a class="btn btn-line" href="https://www.google.com/maps?cid=9931368582733454681" target="_blank" rel="noopener">Read the reviews<svg class="arw" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h11M7.5 2.5 12 7l-4.5 4.5"/></svg></a>
   </div>
 </section>
 
-<!-- ════════════════════════════════════════════════════════════════
-     MENU / SPECIALTIES
-════════════════════════════════════════════════════════════════ -->
-<section id="specialties">
-  <div class="sw">
-    <div class="spec-intro">
-      <div>
-        <span class="eyebrow">What We Make</span>
-        <h2 class="sh">The Menu</h2>
-      </div>
-      <!-- EDIT: Subheading -->
-      <p class="spec-desc">Six reasons to visit. One reason to come back. Each bun is crafted by hand — no shortcuts, no compromises, only obsession.</p>
+<section class="bulk" id="bulk" aria-labelledby="bulk-title">
+  <div class="bulk-copy">
+    <h2 class="h2" id="bulk-title"><span class="line"><span class="line-in">Feeding a crowd?</span></span> <span class="line"><span class="line-in">Work with us.</span></span></h2>
+    <p class="lede">Buns for the office, a birthday, a college event, or your caf&#233;&#8217;s counter. Tell us what you&#8217;re planning and we&#8217;ll tell you what we can make for the day.</p>
+    <div class="pile" aria-hidden="true"></div>
+  </div>
+  <form class="ask" id="ask">
+    <label class="field"><span>What&#8217;s it for?</span>
+      <select name="what">
+        <option>Office or team</option>
+        <option>Birthday or party</option>
+        <option>School or college event</option>
+        <option>Caf&#233; or shop supply</option>
+        <option>Something else</option>
+      </select>
+    </label>
+    <div class="field"><span class="field-row"><label for="count">How many buns?</label><output for="count" id="count-out">About 60</output></span>
+      <input type="range" id="count" name="count" min="10" max="200" step="10" value="60">
     </div>
+    <label class="field"><span>When do you need them?</span><input type="date" name="date"></label>
+    <label class="field"><span>Your name or company</span><input type="text" name="name" autocomplete="organization" maxlength="80"></label>
+    <button class="btn btn-dark" type="submit">Ask on WhatsApp<svg class="arw" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h11M7.5 2.5 12 7l-4.5 4.5"/></svg></button>
+    <p class="ask-note">This opens WhatsApp with your message ready. Nothing is sent until you press send.</p>
+  </form>
+</section>
 
-    <div class="products-grid">
-
-      <!-- EDIT: Each product card -->
-      <div class="product-card js-tilt" data-tilt data-tilt-max="12" data-tilt-perspective="900" data-tilt-glare="true" data-tilt-max-glare="0.07">
-        <div class="prod-emoji-wrap">🍞</div>
-        <h3 class="prod-name">Butter Bun</h3>
-        <p class="prod-desc">Golden dome, ivory cream filling, pillowy perfection. The one that started it all — deceptively simple, completely iconic.</p>
-        <span class="prod-tag">The Classic</span>
+<section class="way" id="story" aria-labelledby="story-title">
+  <div class="way-in">
+    <div>
+      <h2 class="h2" id="story-title"><span class="line"><span class="line-in">Two founders.</span></span> <span class="line"><span class="line-in">One obsession.</span></span></h2>
+      <div class="way-line">
+        <span class="way-fill" aria-hidden="true"></span>
+        <ol class="way-steps">
+          <li class="way-step"><p class="way-when" aria-hidden="true">01</p><div><h3 class="way-name">A hunger for something real</h3><p class="way-what">Why was every bun in Chennai so ordinary? Prakash and Kaviarasu decided to answer that themselves.</p></div></li>
+          <li class="way-step"><p class="way-when" aria-hidden="true">02</p><div><h3 class="way-name">Charcoal and chocolate</h3><p class="way-what">One experiment led to another: jet-black domes, white chocolate that overflows, Boost fillings that taste like childhood.</p></div></li>
+          <li class="way-step"><p class="way-when" aria-hidden="true">03</p><div><h3 class="way-name">Chennai found them</h3><p class="way-what">Word spread one bite at a time. People photographed their Oreo Buns before eating them, then came back.</p></div></li>
+        </ol>
       </div>
-
-      <div class="product-card js-tilt" data-tilt data-tilt-max="12" data-tilt-perspective="900" data-tilt-glare="true" data-tilt-max-glare="0.07">
-        <div class="prod-emoji-wrap">🔴</div>
-        <h3 class="prod-name">Bun Butter Jam</h3>
-        <p class="prod-desc">Butter meets ruby-red jam in a sunrise of contrasts. Rich cream, sweet-tart fruit — a flavour that the internet loves.</p>
-        <span class="prod-tag">Crowd Favourite</span>
-      </div>
-
-      <div class="product-card js-tilt" data-tilt data-tilt-max="12" data-tilt-perspective="900" data-tilt-glare="true" data-tilt-max-glare="0.07">
-        <div class="prod-emoji-wrap">🌑</div>
-        <h3 class="prod-name">Oreo Bun</h3>
-        <p class="prod-desc">Jet-black charcoal dome, sesame seeds like stars, white chocolate that oozes and overflows. Shocking. Photogenic. Unforgettable.</p>
-        <span class="prod-tag">📸 Most Instagrammed</span>
-      </div>
-
-      <div class="product-card js-tilt" data-tilt data-tilt-max="12" data-tilt-perspective="900" data-tilt-glare="true" data-tilt-max-glare="0.07">
-        <div class="prod-emoji-wrap">🍫</div>
-        <h3 class="prod-name">Dark Choco Bun</h3>
-        <p class="prod-desc">Same charcoal bun — but open it and molten dark chocolate spills, glossy and rich, like a lava cake escaped into bread. Cinematic.</p>
-        <span class="prod-tag">🍫 The Showstopper</span>
-      </div>
-
-      <div class="product-card js-tilt" data-tilt data-tilt-max="12" data-tilt-perspective="900" data-tilt-glare="true" data-tilt-max-glare="0.07">
-        <div class="prod-emoji-wrap">⚡</div>
-        <h3 class="prod-name">Boost / Horlicks Bun</h3>
-        <p class="prod-desc">Warm malted filling — Boost's deep cocoa richness or Horlicks' creamy sweetness. Your childhood, delivered in bun form.</p>
-        <span class="prod-tag">🕹️ Nostalgia Level: Max</span>
-      </div>
-
-      <div class="product-card js-tilt" data-tilt data-tilt-max="12" data-tilt-perspective="900" data-tilt-glare="true" data-tilt-max-glare="0.07">
-        <div class="prod-emoji-wrap">☕</div>
-        <h3 class="prod-name">Hot Tea</h3>
-        <p class="prod-desc">Classic South Indian cutting chai. Warm, fragrant, loyal. No bun visit is complete without it. The sidekick that always shows up.</p>
-        <span class="prod-tag">☕ The Loyal Sidekick</span>
-      </div>
-
     </div>
+    <figure class="way-photo">
+      <div class="way-frame"><img src="images/scenes/table.webp" alt="A butter bun torn in half on a steel plate, beside a glass of milky tea" width="1400" height="1050" loading="lazy" decoding="async"></div>
+      <figcaption>Butter Bun and hot tea</figcaption>
+    </figure>
   </div>
 </section>
 
-<!-- ════════════════════════════════════════════════════════════════
-     3D BUN SHOWCASE — hover to jiggle
-════════════════════════════════════════════════════════════════ -->
-<section id="showcase">
-  <div class="showcase-header">
-    <span class="eyebrow">Touch &amp; Feel</span>
-    <!-- EDIT: Showcase heading -->
-    <h2 class="sh" style="margin-bottom:0.3rem">Hover to make them jiggle</h2>
-    <p class="showcase-sub">Each bun is a 3D object — hover to feel the dough</p>
+<section class="find" id="find-us" aria-labelledby="find-title">
+  <div class="find-head">
+    <div>
+      <h2 class="h2" id="find-title"><span class="line"><span class="line-in">Let&#8217;s get you</span></span> <span class="line"><span class="line-in">a bun.</span></span></h2>
+      <dl class="find-facts">
+        <div><dt>Open</dt><dd>Every day, 9 am to 9 pm</dd></div>
+        <div><dt>Where</dt><dd>Dr Vasudevan Nagar Extension Road, Thiruvanmiyur, Chennai 600041</dd></div>
+        <div><dt>WhatsApp</dt><dd><a href="https://wa.me/919498070073" target="_blank" rel="noopener">+91 94980 70073</a></dd></div>
+        <div><dt>Instagram</dt><dd><a href="https://www.instagram.com/bunfit.in/" target="_blank" rel="noopener">@bunfit.in</a></dd></div>
+      </dl>
+      <div class="find-act">
+        <a class="btn btn-dark" href="https://www.google.com/maps/dir/?api=1&amp;destination=12.9871064,80.2582164" target="_blank" rel="noopener">Get directions<svg class="arw" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h11M7.5 2.5 12 7l-4.5 4.5"/></svg></a>
+        <a class="btn btn-line" href="tel:+919498070073">Call us</a>
+      </div>
+    </div>
+    <iframe class="find-map" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3888!2d80.2582164!3d12.9871064!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a525ddfb4dbb855%3A0x89d34f1b7b4d5d59!2sBun%20Fit!5e0!3m2!1sen!2sin!4v1!5m2!1sen!2sin" title="Bun Fit on Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
   </div>
-
-  <div class="items-3d-row">
-
-    <!-- Butter Bun — place photo at images/buns/butter.jpg -->
-    <div class="item-3d" data-type="butter" style="--bd:0s">
-      <div class="item-3d-box">
-        <img class="item-img" src="images/buns/butter.jpg" alt="Butter Bun"
-             onerror="this.style.display='none';this.nextElementSibling.classList.add('active')">
-        <span class="item-emoji-fb">🍞</span>
-      </div>
-      <div class="item-3d-label">Butter Bun</div>
-      <div class="item-3d-hint">Hover me</div>
-    </div>
-
-    <!-- Butter Jam — place photo at images/buns/jam.jpg -->
-    <div class="item-3d" data-type="jam" style="--bd:-0.6s">
-      <div class="item-3d-box">
-        <img class="item-img" src="images/buns/jam.jpg" alt="Butter Jam Bun"
-             onerror="this.style.display='none';this.nextElementSibling.classList.add('active')">
-        <span class="item-emoji-fb">🍓</span>
-        <div class="drip-row"><div class="drip"></div><div class="drip"></div><div class="drip"></div></div>
-      </div>
-      <div class="item-3d-label">Butter Jam</div>
-      <div class="item-3d-hint">Hover me</div>
-    </div>
-
-    <!-- Oreo Bun — place photo at images/buns/oreo.jpg -->
-    <div class="item-3d" data-type="oreo" style="--bd:-1.1s">
-      <div class="item-3d-box">
-        <img class="item-img" src="images/buns/oreo.jpg" alt="Oreo Bun"
-             onerror="this.style.display='none';this.nextElementSibling.classList.add('active')">
-        <span class="item-emoji-fb">🌑</span>
-      </div>
-      <div class="item-3d-label">Oreo Bun</div>
-      <div class="item-3d-hint">Hover me</div>
-    </div>
-
-    <!-- Dark Choco — place photo at images/buns/darkchoco.jpg -->
-    <div class="item-3d" data-type="choco" style="--bd:-1.6s">
-      <div class="item-3d-box">
-        <img class="item-img" src="images/buns/darkchoco.jpg" alt="Dark Choco Bun"
-             onerror="this.style.display='none';this.nextElementSibling.classList.add('active')">
-        <span class="item-emoji-fb">🍫</span>
-        <div class="drip-row"><div class="drip"></div><div class="drip"></div><div class="drip"></div></div>
-      </div>
-      <div class="item-3d-label">Dark Choco</div>
-      <div class="item-3d-hint">Hover me</div>
-    </div>
-
-    <!-- Boost Bun — place photo at images/buns/boost.jpg -->
-    <div class="item-3d" data-type="boost" style="--bd:-2.1s">
-      <div class="item-3d-box">
-        <img class="item-img" src="images/buns/boost.jpg" alt="Boost Bun"
-             onerror="this.style.display='none';this.nextElementSibling.classList.add('active')">
-        <span class="item-emoji-fb">⚡</span>
-      </div>
-      <div class="item-3d-label">Boost Bun</div>
-      <div class="item-3d-hint">Hover me</div>
-    </div>
-
-    <!-- Hot Tea — place photo at images/buns/tea.jpg -->
-    <div class="item-3d" data-type="tea" style="--bd:-2.6s">
-      <div class="item-3d-box">
-        <img class="item-img" src="images/buns/tea.jpg" alt="Hot Tea"
-             onerror="this.style.display='none';this.nextElementSibling.classList.add('active')">
-        <span class="item-emoji-fb">☕</span>
-        <div class="steam-wrap">
-          <div class="steam"></div>
-          <div class="steam"></div>
-          <div class="steam"></div>
-        </div>
-      </div>
-      <div class="item-3d-label">Hot Tea</div>
-      <div class="item-3d-hint">Hover me</div>
-    </div>
-
+  <div class="find-view">
+    <img src="images/scenes/chennai.webp" srcset="images/scenes/chennai-1100.webp 1100w, images/scenes/chennai.webp 2200w" sizes="100vw" alt="A tray of golden and charcoal buns on a window ledge above a Chennai street" width="2200" height="1238" loading="lazy" decoding="async">
+    <div class="find-veil" aria-hidden="true"></div>
   </div>
 </section>
 
-<!-- ════════════════════════════════════════════════════════════════
-     OUR STORY — horizontal pinned cards
-════════════════════════════════════════════════════════════════ -->
-<section id="story">
-  <div class="story-pin-h">
-    <div class="story-sticky">
-      <div class="story-intro">
-        <span class="eyebrow">The Journey</span>
-        <h2 class="sh" style="margin-bottom:0">Our Story</h2>
-      </div>
-      <div class="story-track" id="story-track">
+</main>
 
-        <!-- EDIT: Story cards -->
-        <div class="story-card" id="sc1">
-          <div class="story-num">01</div>
-          <h3 class="story-title">A Hunger for Something Real</h3>
-          <p class="story-text">It started with a simple question: why is every bun in Chennai so ordinary? Prakash and Kaviarasu decided to answer it themselves — with a shop that takes the humble bun as seriously as any fine dining ingredient.</p>
-        </div>
-
-        <div class="story-card" id="sc2">
-          <div class="story-num">02</div>
-          <h3 class="story-title">Charcoal, Chocolate & Obsession</h3>
-          <p class="story-text">One experiment led to another. Jet-black charcoal domes. White chocolate that overflows. Dark choco that drips like lava. Boost fillings that taste like childhood. Every new bun pushed further than the last.</p>
-        </div>
-
-        <div class="story-card" id="sc3">
-          <div class="story-num">03</div>
-          <h3 class="story-title">Chennai Found Them</h3>
-          <p class="story-text">They didn't go chasing the city. The city came to them. Word spread one bite at a time — people photographing their Oreo Buns before eating them, texting friends about the Boost Bun, coming back every single day.</p>
-        </div>
-
-      </div>
+<footer class="foot">
+  <div class="foot-top">
+    <div>
+      <a class="brand" href="#hero" aria-label="Bun Fit home"><svg class="brand-mark" viewBox="0 0 30 24" aria-hidden="true"><path class="mark-lid" d="M1.5 12C1.5 5.4 7.4 1 15 1s13.5 4.4 13.5 11z"/><path d="M1.5 15.5h27v1.8c0 3.3-2.6 5.7-6 5.7h-15c-3.4 0-6-2.4-6-5.7z"/></svg><span>Bun Fit</span></a>
+      <p class="foot-line">Soft milk buns with bold fillings, made by hand in Chennai.</p>
+      <a class="btn btn-light" href="https://wa.me/919498070073" target="_blank" rel="noopener">Order on WhatsApp<svg class="arw" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h11M7.5 2.5 12 7l-4.5 4.5"/></svg></a>
+    </div>
+    <div class="foot-cols">
+      <div><h3>Explore</h3><ul><li><a href="#menu">Menu</a></li><li><a href="#bulk">Bulk orders</a></li><li><a href="#story">Our story</a></li><li><a href="#find-us">Find us</a></li></ul></div>
+      <div><h3>Say hello</h3><ul><li><a href="https://wa.me/919498070073" target="_blank" rel="noopener">+91 94980 70073</a></li><li><a href="https://www.instagram.com/bunfit.in/" target="_blank" rel="noopener">@bunfit.in</a></li><li>Thiruvanmiyur, Chennai</li><li>9 am to 9 pm, every day</li></ul></div>
     </div>
   </div>
-</section>
-
-<!-- ════════════════════════════════════════════════════════════════
-     STATS
-════════════════════════════════════════════════════════════════ -->
-<section id="whyus">
-  <div class="sw">
-    <span class="eyebrow" style="color:var(--gold-lt)">By The Numbers</span>
-    <!-- EDIT: Stats heading -->
-    <h2 class="sh" style="color:var(--off-white);margin-bottom:3rem">Why Bun Fit?</h2>
-
-    <div class="stats-grid">
-      <!-- EDIT: stat values in data-count -->
-      <div class="stat-card" data-count="2">
-        <div class="stat-num"><span class="cnt">0</span></div>
-        <div class="stat-lbl">Founders with One Vision</div>
-      </div>
-      <div class="stat-card" data-count="6">
-        <div class="stat-num"><span class="cnt">0</span></div>
-        <div class="stat-lbl">Bold Flavours on the Menu</div>
-      </div>
-      <div class="stat-card" data-count="1" data-suffix="">
-        <div class="stat-num"><span class="cnt">0</span><span class="stat-sfx"> City</span></div>
-        <div class="stat-lbl">Chennai — Zero Compromises</div>
-      </div>
-    </div>
+  <p class="foot-word" aria-hidden="true"><span class="foot-name"><span class="ch">B</span><span class="ch">u</span><span class="ch">n</span> <span class="ch">F</span><span class="ch">i</span><span class="ch">t</span></span><span class="foot-bun"><svg class="brand-mark" viewBox="0 0 30 24" aria-hidden="true"><path class="mark-lid" d="M1.5 12C1.5 5.4 7.4 1 15 1s13.5 4.4 13.5 11z"/><path d="M1.5 15.5h27v1.8c0 3.3-2.6 5.7-6 5.7h-15c-3.4 0-6-2.4-6-5.7z"/></svg></span></p>
+  <div class="foot-base">
+    <p class="foot-legal">&copy; 2026 Bun Fit. Made by Prakash &amp; Kaviarasu.</p>
+    <a class="foot-up" href="#hero">Back to top<svg class="arw" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 13V2M2.5 6.5 7 2l4.5 4.5"/></svg></a>
   </div>
-</section>
-
-<!-- ════════════════════════════════════════════════════════════════
-     ORDER / FIND US
-════════════════════════════════════════════════════════════════ -->
-<section id="order">
-  <div class="sw">
-    <div class="order-grid">
-
-      <div class="order-left">
-        <span class="eyebrow">Come Find Us</span>
-        <!-- EDIT: Order heading -->
-        <h2 class="order-heading">Let's get you a<br><em>bun.</em></h2>
-        <p class="order-sub">
-          Open every day in Chennai. WhatsApp us to ask about today's stock,
-          or just come hungry — we'll handle the rest.
-        </p>
-
-        <div class="order-btns">
-          <div class="bw" id="wa-burst">
-            <!-- EDIT: WhatsApp link -->
-            <a href="https://wa.me/919498070073" target="_blank" rel="noopener"
-               class="btn btn-dark" style="width:100%;justify-content:center;" id="wa-order-btn">
-              💬 &nbsp;WhatsApp Us
-            </a>
-          </div>
-          <!-- EDIT: Instagram link -->
-          <a href="https://www.instagram.com/bunfit.in/" target="_blank" rel="noopener" class="btn btn-outline">
-            📸 &nbsp;@bunfit.in
-          </a>
-        </div>
-
-        <div class="chips">
-          <!-- EDIT: Contact details -->
-          <a href="https://wa.me/919498070073" class="chip" target="_blank" rel="noopener">
-            <span class="chip-icon">📱</span><span>+91 94980 70073</span>
-          </a>
-          <a href="https://www.instagram.com/bunfit.in/" class="chip" target="_blank" rel="noopener">
-            <span class="chip-icon">📸</span><span>@bunfit.in</span>
-          </a>
-          <div class="chip" style="cursor:default">
-            <span class="chip-icon">📍</span><span>Chennai, Tamil Nadu</span>
-          </div>
-          <div class="chip" style="cursor:default" id="logo-container">
-            <span class="chip-icon">🎉</span><span>Click here 5× for a secret</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Google Maps -->
-      <div class="order-map">
-        <!-- EDIT: Maps embed src -->
-        <iframe
-          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3888!2d80.2582164!3d12.9871064!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a525ddfb4dbb855%3A0x89d34f1b7b4d5d59!2sBun%20Fit!5e0!3m2!1sen!2sin!4v1!5m2!1sen!2sin"
-          title="Bun Fit on Google Maps"
-          loading="lazy"
-          referrerpolicy="no-referrer-when-downgrade"
-          allowfullscreen>
-        </iframe>
-        <p style="margin-top:1rem;font-size:0.8rem;color:var(--brown-md);">
-          📍 Search <strong>"Bun Fit Chennai"</strong> on Google Maps
-        </p>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-<!-- ════════════════════════════════════════════════════════════════
-     FOOTER
-════════════════════════════════════════════════════════════════ -->
-<footer>
-  <!-- EDIT: Footer logo -->
-  <div class="footer-logo">Bun <em>Fit</em></div>
-  <div class="footer-sub">Street Bun Shop · Chennai, Tamil Nadu</div>
-  <div class="footer-links">
-    <a href="#about">Story</a>
-    <a href="#specialties">Menu</a>
-    <a href="https://www.instagram.com/bunfit.in/" target="_blank" rel="noopener">Instagram</a>
-    <a href="https://wa.me/919498070073" target="_blank" rel="noopener">WhatsApp</a>
-    <a href="#order">Find Us</a>
-  </div>
-  <div class="footer-hr"></div>
-  <!-- EDIT: Copyright -->
-  <div class="footer-copy">© 2026 Bun Fit. Made with 🤎 by Prakash &amp; Kaviarasu.</div>
-  <div class="footer-loc">Chennai, Tamil Nadu, India</div>
 </footer>
 
-<!-- ════════════════════════════════════════════════════════════════
-     JAVASCRIPT
-════════════════════════════════════════════════════════════════ -->
-<script>
-(function () {
-  'use strict';
-
-  const isMobile  = window.innerWidth <= 900 || !window.matchMedia('(hover: hover)').matches;
-  const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* ── Progress bar ─────────────────────────────────────────────── */
-  const bar = document.getElementById('progress-bar');
-  let barTick = false;
-  window.addEventListener('scroll', () => {
-    if (barTick) return;
-    barTick = true;
-    requestAnimationFrame(() => {
-      const pct = window.scrollY / (document.documentElement.scrollHeight - window.innerHeight) * 100;
-      bar.style.width = Math.min(pct, 100) + '%';
-      barTick = false;
-    });
-  }, { passive: true });
-
-  /* ── Navbar ───────────────────────────────────────────────────── */
-  const nav = document.getElementById('navbar');
-  let navTick = false;
-  window.addEventListener('scroll', () => {
-    if (navTick) return;
-    navTick = true;
-    requestAnimationFrame(() => {
-      nav.classList.toggle('scrolled', window.scrollY > 60);
-      navTick = false;
-    });
-  }, { passive: true });
-
-  /* ── Cursor — dot instant, ring lerp ─────────────────────────── */
-  const dot  = document.getElementById('cursor-dot');
-  const ring = document.getElementById('cursor-ring');
-
-  if (!isMobile && !isReduced) {
-    let mx = 0, my = 0, rx = 0, ry = 0;
-    const LERP = 0.14;
-
-    document.addEventListener('mousemove', e => {
-      mx = e.clientX; my = e.clientY;
-      dot.style.transform = `translate(${mx - 4}px, ${my - 4}px)`;
-    }, { passive: true });
-
-    (function ringLoop() {
-      rx += (mx - rx) * LERP;
-      ry += (my - ry) * LERP;
-      ring.style.transform = `translate(${rx - 16}px, ${ry - 16}px)`;
-      requestAnimationFrame(ringLoop);
-    })();
-
-    document.addEventListener('mouseover', e => {
-      if (e.target.closest('a, button, .product-card, .item-3d, .tower-card, .chip, [data-magnetic]')) {
-        ring.classList.add('hovered');
-      }
-    }, { passive: true });
-    document.addEventListener('mouseout', e => {
-      if (e.target.closest('a, button, .product-card, .item-3d, .tower-card, .chip, [data-magnetic]')) {
-        ring.classList.remove('hovered');
-      }
-    }, { passive: true });
-
-  } else {
-    dot.style.display  = 'none';
-    ring.style.display = 'none';
-    document.body.style.cursor = 'auto';
-  }
-
-  /* ── Load overlay (GSAP) ──────────────────────────────────────── */
-  const overlay = document.getElementById('overlay');
-  const overlayLogo = document.getElementById('overlay-logo');
-
-  if (!isReduced && typeof gsap !== 'undefined') {
-    gsap.to(overlayLogo, { opacity: 1, duration: 0.6, ease: 'power2.out', delay: 0.1 });
-    gsap.to(overlay, {
-      opacity: 0, duration: 0.7, ease: 'power2.inOut', delay: 1.0,
-      onComplete: () => { overlay.style.display = 'none'; }
-    });
-  } else {
-    overlay.style.display = 'none';
-  }
-
-  /* ── Hero letter-split animation (GSAP) ──────────────────────── */
-  (function () {
-    const el = document.getElementById('hero-t1');
-    const frag = document.createDocumentFragment();
-    for (const ch of 'Bun') {
-      const s = document.createElement('span');
-      s.className = 'char';
-      s.textContent = ch;
-      frag.appendChild(s);
-    }
-    el.appendChild(frag);
-  })();
-
-  if (!isReduced && typeof gsap !== 'undefined') {
-    const tl = gsap.timeline({ delay: 1.3 });
-    tl.to('#hero-badge',      { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' })
-      .to('#hero-t1 .char',   { opacity: 1, y: 0, duration: 0.7, ease: 'back.out(1.7)', stagger: 0.06 }, '-=0.2')
-      .to('#hero-t2',         { opacity: 1, duration: 0.5, ease: 'power2.out' }, '-=0.3')
-      .to('#hero-desc',       { opacity: 1, duration: 0.5, ease: 'power2.out' }, '-=0.2')
-      .to('#hero-ctas',       { opacity: 1, duration: 0.5, ease: 'power2.out' }, '-=0.2');
-  } else {
-    ['#hero-badge','#hero-t2','#hero-desc','#hero-ctas'].forEach(id => {
-      const el = document.querySelector(id);
-      if (el) { el.style.opacity = 1; el.style.transform = 'none'; }
-    });
-    document.querySelectorAll('#hero-t1 .char').forEach(c => { c.style.opacity = 1; c.style.transform = 'none'; });
-  }
-
-  /* ── Floating crumbs ──────────────────────────────────────────── */
-  if (!isReduced) {
-    const crumbsEl = document.getElementById('crumbs');
-    const n = isMobile ? 6 : 14;
-    for (let i = 0; i < n; i++) {
-      const c = document.createElement('div');
-      c.className = 'crumb';
-      const sz = Math.random() * 4 + 3;
-      c.style.cssText =
-        `width:${sz}px;height:${sz}px;` +
-        `left:${20 + Math.random() * 60}%;` +
-        `bottom:${Math.random() * 40}%;` +
-        `--cx:${(Math.random() - 0.5) * 45}px;` +
-        `animation-duration:${(Math.random() * 4 + 3).toFixed(1)}s;` +
-        `animation-delay:-${(Math.random() * 7).toFixed(1)}s;` +
-        `background:${['#C8A882','#9B6B3A','#7B4A2D','#E8C97A'][i % 4]};`;
-      crumbsEl.appendChild(c);
-    }
-  }
-
-  /* ── Showcase sparkle burst (oreo + butter on hover) ─────────── */
-  if (!isMobile && !isReduced) {
-    function spawnSparkles(box) {
-      const oreo   = box.closest('[data-type="oreo"]');
-      const colors = oreo
-        ? ['#FFFFFF','#E0E0E0','#AAAAAA','#F5ECD7']
-        : ['#E8C97A','#C9873A','#FFFFFF','#F5ECD7'];
-      for (let i = 0; i < 8; i++) {
-        const s = document.createElement('div');
-        s.className = 'sparkle';
-        const angle = (i / 8) * Math.PI * 2;
-        const dist  = 38 + Math.random() * 26;
-        const size  = 4 + Math.random() * 5;
-        s.style.cssText = `
-          width:${size}px;height:${size}px;
-          left:50%;top:40%;
-          background:${colors[i % colors.length]};
-          border-radius:${Math.random() > 0.4 ? '50%' : '2px'};
-          position:absolute;pointer-events:none;
-        `;
-        box.appendChild(s);
-        const tx = Math.cos(angle) * dist, ty = Math.sin(angle) * dist;
-        const kf = s.animate([
-          { opacity: 1, transform: `translate(-50%,-50%) scale(1)` },
-          { opacity: 0, transform: `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(0.2)` }
-        ], { duration: 650 + Math.random() * 250, easing: 'cubic-bezier(0.25,0.46,0.45,0.94)', fill: 'forwards' });
-        kf.onfinish = () => s.remove();
-      }
-    }
-
-    document.querySelectorAll('.item-3d[data-type="butter"], .item-3d[data-type="oreo"]').forEach(item => {
-      const box = item.querySelector('.item-3d-box');
-      item.addEventListener('mouseenter', () => spawnSparkles(box));
-    });
-  }
-
-  /* ── Magnetic buttons ─────────────────────────────────────────── */
-  if (!isMobile && !isReduced) {
-    document.querySelectorAll('[data-magnetic]').forEach(btn => {
-      let rect = null;
-      btn.addEventListener('mouseenter', () => { rect = btn.getBoundingClientRect(); });
-      btn.addEventListener('mousemove', e => {
-        if (!rect) return;
-        const dx = (e.clientX - rect.left - rect.width  / 2) * 0.28;
-        const dy = (e.clientY - rect.top  - rect.height / 2) * 0.28;
-        btn.style.transform = `translate(${dx}px,${dy}px)`;
-      });
-      btn.addEventListener('mouseleave', () => { rect = null; btn.style.transform = ''; });
-      window.addEventListener('scroll', () => { rect = null; }, { passive: true });
-    });
-  }
-
-  /* ── GSAP ScrollTrigger — section headings & about lines ─────── */
-  if (!isReduced && typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
-    gsap.registerPlugin(ScrollTrigger);
-
-    // Animated section headings (.sh .wi)
-    document.querySelectorAll('.sh').forEach(heading => {
-      const words = heading.textContent.trim().split(' ');
-      heading.innerHTML = words.map(w =>
-        `<span class="w"><span class="wi">${w}&nbsp;</span></span>`
-      ).join('');
-      gsap.to(heading.querySelectorAll('.wi'), {
-        y: 0, opacity: 1, duration: 0.7, ease: 'power3.out', stagger: 0.07,
-        scrollTrigger: { trigger: heading, start: 'top 85%' }
-      });
-    });
-
-    // About rolling lines
-    gsap.to('.rli', {
-      y: 0, opacity: 1, duration: 0.6, ease: 'power2.out', stagger: 0.06,
-      scrollTrigger: { trigger: '.about-body', start: 'top 80%' }
-    });
-
-    // Story cards — staggered reveal on scroll (desktop only)
-    if (!isMobile) {
-      const cards = document.querySelectorAll('.story-card');
-      ScrollTrigger.create({
-        trigger: '.story-sticky',
-        start: 'top 70%',
-        once: true,
-        onEnter: () => {
-          gsap.to(cards, { x: 0, opacity: 1, duration: 0.7, ease: 'power3.out', stagger: 0.15 });
-          cards.forEach(c => c.classList.add('live'));
-        }
-      });
-    }
-
-    // Stat cards
-    document.querySelectorAll('.stat-card').forEach((card, i) => {
-      gsap.to(card, {
-        y: 0, opacity: 1, duration: 0.6, ease: 'power2.out', delay: i * 0.12,
-        scrollTrigger: { trigger: card, start: 'top 85%' }
-      });
-    });
-
-    // Stat counter animation
-    document.querySelectorAll('.stat-card').forEach(card => {
-      const el = card.querySelector('.cnt');
-      if (!el) return;
-      const target = parseInt(card.dataset.count, 10);
-      ScrollTrigger.create({
-        trigger: card, start: 'top 80%', once: true,
-        onEnter: () => {
-          const dur = 1500, start = performance.now();
-          function tick(now) {
-            const t = Math.min((now - start) / dur, 1);
-            el.textContent = Math.round(t * (2 - t) * target); // easeOutQuad
-            if (t < 1) requestAnimationFrame(tick);
-            else el.textContent = target;
-          }
-          requestAnimationFrame(tick);
-        }
-      });
-    });
-  }
-
-  /* ── WhatsApp FAB visibility ──────────────────────────────────── */
-  const waFab = document.getElementById('wa-fab');
-  if (!isMobile) {
-    window.addEventListener('scroll', () => {
-      waFab.classList.toggle('visible', window.scrollY > 200);
-    }, { passive: true });
-  } else {
-    waFab.classList.add('visible');
-  }
-
-  /* ── Confetti burst ───────────────────────────────────────────── */
-  const CONFETTI_COLORS = ['#3B1F0A','#F5ECD7','#C9873A','#FFFFFF','#7B4A2D'];
-
-  function fireConfetti(originEl) {
-    if (isReduced) return;
-    const { left, top, width, height } = originEl.getBoundingClientRect();
-    const ox = left + width / 2, oy = top + height / 2;
-    for (let i = 0; i < 36; i++) {
-      const el = document.createElement('div');
-      const size = 4 + Math.random() * 4;
-      const angle = Math.random() * 360;
-      const dist  = 60 + Math.random() * 120;
-      el.style.cssText = `
-        position:fixed;pointer-events:none;z-index:9998;
-        left:${ox}px;top:${oy}px;
-        width:${size}px;height:${size}px;
-        background:${CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)]};
-        border-radius:${Math.random() > 0.5 ? '50%' : '2px'};
-        animation:confettiFly 0.8s ease-out forwards;
-        --tx:${Math.cos(angle * Math.PI/180) * dist}px;
-        --ty:${Math.sin(angle * Math.PI/180) * dist - 40}px;
-        --rot:${(Math.random()-0.5)*720}deg;
-      `;
-      document.body.appendChild(el);
-      setTimeout(() => el.remove(), 900);
-    }
-  }
-
-  // Inject confetti keyframe
-  const confettiStyle = document.createElement('style');
-  confettiStyle.textContent = `
-    @keyframes confettiFly {
-      0%   { opacity:1; transform:translate(0,0) rotate(0deg) scale(1); }
-      100% { opacity:0; transform:translate(var(--tx),var(--ty)) rotate(var(--rot)) scale(0.4); }
-    }`;
-  document.head.appendChild(confettiStyle);
-
-  function openWhatsApp(btn) {
-    fireConfetti(btn);
-    setTimeout(() => window.open('https://wa.me/919498070073','_blank','noopener'), 400);
-  }
-
-  document.getElementById('wa-hero-btn')?.addEventListener('click', e => { e.preventDefault(); openWhatsApp(e.currentTarget); });
-  document.getElementById('wa-order-btn')?.addEventListener('click', e => { e.preventDefault(); openWhatsApp(e.currentTarget); });
-  waFab?.addEventListener('click', e => { e.preventDefault(); openWhatsApp(e.currentTarget); });
-
-  /* ── Particle burst on Order button ──────────────────────────── */
-  function burst(wrap) {
-    wrap.querySelectorAll('.bp').forEach(p => p.remove());
-    const cols = ['#C9873A','#E8C97A','#7B4A2D','#9B6B3A','#3B1F0A'];
-    const frag = document.createDocumentFragment();
-    const anims = [];
-    for (let i = 0; i < 10; i++) {
-      const p = document.createElement('div');
-      p.className = 'bp';
-      p.style.background = cols[i % cols.length];
-      frag.appendChild(p);
-      anims.push({ el: p, angle: (i / 10) * Math.PI * 2, dist: 38 + Math.random() * 36 });
-    }
-    wrap.appendChild(frag);
-    const start = performance.now();
-    function frame(now) {
-      const t = Math.min((now - start) / 600, 1);
-      const ease = 1 - Math.pow(1 - t, 3);
-      anims.forEach(({ el, angle, dist }) => {
-        el.style.transform = `translate(${Math.cos(angle)*dist*ease - 3}px,${Math.sin(angle)*dist*ease - 3}px)`;
-        el.style.opacity = 1 - ease;
-      });
-      if (t < 1) requestAnimationFrame(frame);
-    }
-    requestAnimationFrame(frame);
-  }
-
-  const waBurst = document.getElementById('wa-burst');
-  waBurst?.querySelector('.btn')?.addEventListener('click', () => burst(waBurst));
-
-  /* ── Logo easter egg ──────────────────────────────────────────── */
-  const logoContainer = document.getElementById('logo-container');
-  let clickCount = 0, clickTimer = null, triggered = false;
-
-  function showToast(msg) {
-    const toast = document.getElementById('toast');
-    toast.textContent = msg;
-    toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), 3500);
-  }
-
-  logoContainer?.addEventListener('click', () => {
-    if (triggered) return;
-    if (clickTimer) clearTimeout(clickTimer);
-    clickTimer = setTimeout(() => { clickCount = 0; }, 2000);
-    if (++clickCount >= 5) {
-      triggered = true; clickCount = 0;
-      showToast('🎉 You found the secret — come visit and mention this!');
-    }
-  });
-
-})();
-</script>
+<div class="bar" id="bar" role="region" aria-label="Your order" hidden>
+  <p class="bar-text" aria-live="polite"><strong id="bar-count"></strong><span id="bar-list"></span></p>
+  <a class="btn btn-light" data-order href="https://wa.me/919498070073" target="_blank" rel="noopener"><span>Send order<span class="bar-more"> on WhatsApp</span></span><svg class="arw" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h11M7.5 2.5 12 7l-4.5 4.5"/></svg></a>
+</div>
 
 </body>
 </html>
